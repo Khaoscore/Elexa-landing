@@ -289,36 +289,42 @@ Edición entrega dos montajes (H.264, 29,2 s), que quedan como originales en
 `public/img/hero/`:
 
 - `Elexa_Hero_Desktop.mp4` (1920 × 1080, con sonido) →
-  `Elexa_Hero_Desktop.webm`, sin sonido, para pantallas de 768 en adelante
-  (4 MB, contra 13 del original).
-- `Elexa_Hero_Mobile.mp4` (1080 × 1920) → `Elexa_Hero_Mobile.webm`, bajado a
-  608 × 1080, para teléfonos (1,9 MB, contra 11 del original). Es un montaje vertical propio, no un
-  recorte del horizontal: los rótulos («Proyecto E»…) ya vienen ubicados para
-  el formato.
-- `Elexa_Hero_Desktop-poster.jpg` y `Elexa_Hero_Mobile-poster.jpg`: el primer
-  cuadro de cada uno como imagen fija. Es lo que se ve mientras carga y lo
-  único que ven quienes tienen activado «reducir movimiento» en su sistema o
-  un iPhone/iPad con iOS anterior a 17.4 (no leen WebM; no hay versión MP4 a
-  propósito). Va en un `<picture>` debajo del video, porque el atributo
-  `poster` no deja elegir imagen por tamaño de pantalla.
+  `Elexa_Hero_Desktop-v2.webm`, sin sonido, para pantallas de 768 en adelante
+  (4 MB, contra 12,7 del original).
+- `Elexa_Hero_Mobile.mp4` (1080 × 1920) → `Elexa_Hero_Mobile-v2.webm`, bajado
+  a 608 × 1080, para teléfonos (1,8 MB, contra 11,4 del original). Es un
+  montaje vertical propio, no un recorte del horizontal: los rótulos
+  («01 proyectos inmobiliarios»…) ya vienen ubicados para el formato.
+- `Elexa_Hero_Desktop-v2-poster.jpg` y `Elexa_Hero_Mobile-v2-poster.jpg`: el
+  primer cuadro de cada uno como imagen fija. Es lo que se ve mientras carga
+  y lo único que ven quienes tienen activado «reducir movimiento» en su
+  sistema o un iPhone/iPad con iOS anterior a 17.4 (no leen WebM; no hay
+  versión MP4 a propósito). Va en un `<picture>` debajo del video, porque el
+  atributo `poster` no deja elegir imagen por tamaño de pantalla.
 
-Los dos abren con un fundido desde negro de 15 cuadros y cierran con otro a
-negro. Esos 15 cuadros se pasan al final: el bucle se ve igual (imagen →
-negro → imagen), pero el video arranca en un cuadro con imagen, que es el
-mismo del póster, y el paso del póster al video no se nota.
+`-v2` es la versión corregida que entregó edición el 4 dic 2026. Arranca en
+el fondo oscuro donde aparece «01 proyectos inmobiliarios», sin fundido, y
+cierra con un fundido a negro de unos 13 cuadros, así que se generó con
+`N=0`: el video arranca en su cuadro 0, que es el del póster. La primera
+versión abría con 15 cuadros de fundido desde negro, que se pasaban al final
+(`N=15`) para que el video arrancara en un cuadro con imagen igual al póster
+y el paso del póster al video no se notara.
 
 Para cambiar el video, generar los cuatro archivos con
-[ffmpeg](https://ffmpeg.org) desde los originales y, si los nuevos no abren
-con 15 cuadros de fundido, ajustar `N` (con `N=0` no se rota nada). Conviene
-usar nombres nuevos y cambiar las rutas en `src/components/Hero.astro`:
+[ffmpeg](https://ffmpeg.org) desde los originales y ajustar `N` a los
+cuadros de fundido desde negro con que abran (si no abren con fundido,
+`N=0`: no se rota nada). Conviene usar nombres nuevos (`-v3`…) y cambiar las
+rutas en `src/components/Hero.astro`:
 `/img/*` se guarda un día en el navegador (ver `astro.config.mjs`), así que
 con el mismo nombre algunos seguirían viendo el anterior. VBR de dos pasadas
 con un promedio fijo y no CRF: las tomas aéreas tienen mucho detalle y a
 CRF 40 el de escritorio pesaba 9 MB.
 
 ```bash
-VD=Elexa_Hero_Desktop.mp4; VM=Elexa_Hero_Mobile.mp4; N=15
-ROT="[0:v]split[a][b];[a]trim=start_frame=$N,setpts=PTS-STARTPTS[x];[b]trim=end_frame=$N,setpts=PTS-STARTPTS[y];[x][y]concat=n=2:v=1:a=0"
+VD=Elexa_Hero_Desktop.mp4; VM=Elexa_Hero_Mobile.mp4; N=0; V=v2
+# Con N=0 el filtro pasa el video tal cual (trim=end_frame=0 daría un tramo vacío).
+ROT="[0:v]null"
+[ $N -gt 0 ] && ROT="[0:v]split[a][b];[a]trim=start_frame=$N,setpts=PTS-STARTPTS[x];[b]trim=end_frame=$N,setpts=PTS-STARTPTS[y];[x][y]concat=n=2:v=1:a=0"
 VP9="-an -c:v libvpx-vp9 -pix_fmt yuv420p -row-mt 1 -deadline good -cpu-used 2 -g 150"
 D="$VP9 -b:v 1100k -maxrate 2200k -bufsize 4400k -tile-columns 2 -passlogfile d"   # escritorio
 M="$VP9 -b:v 500k -maxrate 1000k -bufsize 2000k -tile-columns 0 -passlogfile m"    # teléfonos
@@ -326,17 +332,17 @@ ESCALA="scale=608:1080:flags=lanczos"
 
 # -an (en $VP9) y -map "[v]" dejan afuera el sonido del original.
 ffmpeg -y -i $VD -filter_complex "$ROT[v]" -map "[v]" $D -pass 1 -f null -
-ffmpeg -y -i $VD -filter_complex "$ROT[v]" -map "[v]" $D -pass 2 Elexa_Hero_Desktop.webm
+ffmpeg -y -i $VD -filter_complex "$ROT[v]" -map "[v]" $D -pass 2 Elexa_Hero_Desktop-$V.webm
 ffmpeg -y -i $VM -filter_complex "$ROT,$ESCALA[v]" -map "[v]" $M -pass 1 -f null -
-ffmpeg -y -i $VM -filter_complex "$ROT,$ESCALA[v]" -map "[v]" $M -pass 2 Elexa_Hero_Mobile.webm
+ffmpeg -y -i $VM -filter_complex "$ROT,$ESCALA[v]" -map "[v]" $M -pass 2 Elexa_Hero_Mobile-$V.webm
 
 # Pósters: el cuadro N de cada original. Con mozjpeg (sharp, que ya está en
 # el proyecto) pesan la mitad que con el JPEG de ffmpeg a la misma calidad.
 ffmpeg -y -i $VD -vf "select=eq(n\,$N)" -frames:v 1 pd.png
 ffmpeg -y -i $VM -vf "select=eq(n\,$N),$ESCALA" -frames:v 1 pm.png
 node -e "const s=require('sharp'),o={quality:60,mozjpeg:true};
-s('pd.png').jpeg(o).toFile('Elexa_Hero_Desktop-poster.jpg');
-s('pm.png').jpeg(o).toFile('Elexa_Hero_Mobile-poster.jpg')"
+s('pd.png').jpeg(o).toFile('Elexa_Hero_Desktop-$V-poster.jpg');
+s('pm.png').jpeg(o).toFile('Elexa_Hero_Mobile-$V-poster.jpg')"
 ```
 
 ## Video de «Lo que hacemos»

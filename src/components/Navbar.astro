@@ -488,4 +488,58 @@ const esActual = (href: string) => (href === '/' ? actual === '/' : actual === h
       transform: none;
     }
   }
+
+  /* ---------- Hover del logo ---------- */
+  /* Tampoco lo dibuja el diseño (lo pidió el cliente). El símbolo se inclina
+     y crece un poco, con un rebote, y el logotipo se corre 3 px a la
+     derecha, como si el símbolo lo empujara; al salir vuelven. Va en el de
+     la barra (blanco o morado) y en el del menú del teléfono. Sólo con
+     mouse (`hover: hover`, para que en el teléfono no quede pegado después
+     de tocarlo) y con el teclado. Las piezas son de Logo.astro, por eso
+     el :global. */
+  .nav__logo :global(.logo img),
+  .nav__panel-logo :global(.logo img) {
+    transition:
+      transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 0.3s ease;
+  }
+
+  .nav__logo :global(.logo__simbolo),
+  .nav__panel-logo :global(.logo__simbolo) {
+    transform-origin: 50% 85%;
+  }
+
+  @media (hover: hover) {
+    .nav__logo:hover :global(.logo__simbolo),
+    .nav__panel-logo:hover :global(.logo__simbolo) {
+      transform: rotate(-8deg) scale(1.1);
+    }
+    .nav__logo:hover :global(.logo__logotipo),
+    .nav__panel-logo:hover :global(.logo__logotipo) {
+      transform: translateX(3px);
+    }
+  }
+
+  .nav__logo:focus-visible :global(.logo__simbolo),
+  .nav__panel-logo:focus-visible :global(.logo__simbolo) {
+    transform: rotate(-8deg) scale(1.1);
+  }
+  .nav__logo:focus-visible :global(.logo__logotipo),
+  .nav__panel-logo:focus-visible :global(.logo__logotipo) {
+    transform: translateX(3px);
+  }
+
+  /* Sin movimiento: el logo sólo se aclara un poco. */
+  @media (prefers-reduced-motion: reduce) {
+    .nav__logo :global(.logo img),
+    .nav__panel-logo :global(.logo img) {
+      transform: none !important;
+    }
+    .nav__logo:hover :global(.logo img),
+    .nav__logo:focus-visible :global(.logo img),
+    .nav__panel-logo:hover :global(.logo img),
+    .nav__panel-logo:focus-visible :global(.logo img) {
+      opacity: 0.75;
+    }
+  }
 </style>
