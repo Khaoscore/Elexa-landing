@@ -16,10 +16,10 @@
    Entre secciones, 192 en escritorio (96 + 96 de los frames). Los datos que
    cambian (dirección, coordenadas, cifras) están en src/data/karanis.ts.
 
-   «Separa tu cupo» abre la pasarela de pago (CUPO_URL); «Conoce más», el
-   WhatsApp de Luis con el mensaje ya escrito; los «Agenda tu cita» (pasos,
-   «10 minutos con Luis» y preguntas), el WhatsApp de Luis con el mensaje de
-   agendar (AGENDA_URL); «Quiero participar», el Calendly de Luis, como la
+   Los «Separa tu cupo» (hero, «Por qué Karanis» y debajo de los pasos) abren
+   la pasarela de pago (CUPO_URL); «Conoce más», el WhatsApp de Luis con el
+   mensaje ya escrito; los «Agenda tu cita» («10 minutos con Luis» y
+   preguntas), el WhatsApp de Luis con el mensaje de agendar (AGENDA_URL); «Quiero participar», el Calendly de Luis, como la
    sala del lanzamiento. Sale en el build: no lee la base de datos. */
 import Base from '../layouts/Base.astro';
 import HeroKaranis from '../components/karanis/HeroKaranis.astro';
@@ -49,7 +49,7 @@ import { preguntasKaranis } from '../lib/faq';
   <SobreKaranis />
   <PorQueKaranis />
   <Fachada />
-  <Pasos separacion={192} separacionMovil={64} />
+  <Pasos separacion={192} separacionMovil={64} categoria="karanis" />
   <DiezMinutos separacion={235} />
   <Faq preguntas={preguntasKaranis} separacion={20} video />
 </Base>

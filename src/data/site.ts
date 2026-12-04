@@ -33,18 +33,18 @@ export const HABLEMOS_URL = WHATSAPP_URL;
    cita» de la sala. Los «Agenda tu cita» ya no lo usan (ver AGENDA_URL). */
 export const CITA_LUIS_URL: string | null = 'https://calendly.com/lfpuerto-elexa/q-a-proyectos';
 
-/* Todos los «Agenda tu cita» del sitio: el del menú del teléfono, los dos
-   de /como-participar y de /karanis (debajo de los pasos y en «10 minutos
-   con Luis»), el de las preguntas frecuentes y el del cierre de la
-   radiografía. El cliente pidió que abran el WhatsApp de Luis (333 430 7840)
+/* Todos los «Agenda tu cita» del sitio: el del menú del teléfono, el de
+   «10 minutos con Luis» (/como-participar y /karanis), el de las preguntas
+   frecuentes y el del cierre de la radiografía. El que iba debajo de los
+   pasos ahora es «Separa tu cupo» (CUPO_URL). El cliente pidió que abran el WhatsApp de Luis (333 430 7840)
    en vez del Calendly; va con el mensaje ya escrito, como «Conoce más» en
    /karanis, para que Luis sepa que le escriben para agendar. */
 const MENSAJE_CITA = 'Hola, Luis. Quisiera agendar una cita para conocer los proyectos de Elexa.';
 export const AGENDA_URL: string | null = `https://api.whatsapp.com/send?phone=573334307840&text=${encodeURIComponent(MENSAJE_CITA)}`;
 
-/* «Separa tu cupo» (/karanis y «Separo mi cupo» de la sala): la pasarela de
-   pago de inversionistas de Elexa, la misma de las landings de Florentino y
-   Proyecto e. */
+/* «Separa tu cupo» (/karanis, debajo de los pasos de /como-participar y
+   «Separo mi cupo» de la sala): la pasarela de pago de inversionistas de
+   Elexa, la misma de las landings de Florentino y Proyecto e. */
 export const CUPO_URL = 'https://micrositios.avalpaycenter.com/elexa-inversionistas-ma';
 
 /* «Log in», el botón de la barra: el portal de inversionistas (Agora). */

@@ -13,7 +13,8 @@
    608 × 1080), los dos en WebM. Mientras carga, si la persona pidió menos
    movimiento en su sistema o si el navegador no lee WebM (iPhone/iPad con
    iOS anterior a 17.4), se ve el primer cuadro del que toque
-   (`-poster.jpg`). Va en un <picture> debajo del video y no en `poster`,
+   (`-poster.jpg`). Los archivos llevan `-v2` (la versión corregida de
+   edición): con otro nombre, nadie se queda con el anterior en la caché. Va en un <picture> debajo del video y no en `poster`,
    que no deja elegir imagen por tamaño de pantalla: el video no pinta nada
    hasta tener su primer cuadro, que es el mismo de la foto. Cómo
    regenerarlos si cambia el video: ver el README.
@@ -29,14 +30,14 @@ import { FORMA_HERO, FORMA_HERO_MOVIL } from '../lib/forma-hero';
     <div class="hero__fondo" aria-hidden="true">
       <picture>
         <source
-          srcset="/img/hero/Elexa_Hero_Mobile-poster.jpg"
+          srcset="/img/hero/Elexa_Hero_Mobile-v2-poster.jpg"
           media="(max-width: 767px)"
           width="608"
           height="1080"
         />
         <img
           class="hero__poster"
-          src="/img/hero/Elexa_Hero_Desktop-poster.jpg"
+          src="/img/hero/Elexa_Hero_Desktop-v2-poster.jpg"
           alt=""
           width="1920"
           height="1080"
@@ -44,14 +45,17 @@ import { FORMA_HERO, FORMA_HERO_MOVIL } from '../lib/forma-hero';
         />
       </picture>
       <video class="hero__video" muted loop playsinline preload="none" width="1920" height="1080">
-        <source src="/img/hero/Elexa_Hero_Mobile.webm" type="video/webm" media="(max-width: 767px)" />
-        <source src="/img/hero/Elexa_Hero_Desktop.webm" type="video/webm" />
+        <source src="/img/hero/Elexa_Hero_Mobile-v2.webm" type="video/webm" media="(max-width: 767px)" />
+        <source src="/img/hero/Elexa_Hero_Desktop-v2.webm" type="video/webm" />
       </video>
     </div>
 
     <Navbar />
 
-    <h1 class="hero__titulo display t-banner">Lo tradicional te da un activo. Lo colectivo, varias rentas.</h1>
+    <!-- El título del frame («Lo tradicional te da un activo…») se quitó a
+         pedido del cliente: el video va solo. El <h1> queda para lectores
+         de pantalla y buscadores, que necesitan el título de la página. -->
+    <h1 class="sr-only">Elexa — Inversión inmobiliaria colectiva en Cali</h1>
   </div>
 
   <div class="hero__acciones">
@@ -137,16 +141,6 @@ import { FORMA_HERO, FORMA_HERO_MOVIL } from '../lib/forma-hero';
     background: rgba(15, 19, 22, 0.4);
   }
 
-  .hero__titulo {
-    position: absolute;
-    top: 94px;
-    right: 21px;
-    left: 20px;
-    line-height: 48px;
-    text-align: center;
-    text-shadow: 0 0 20px rgba(31, 38, 43, 0.6);
-  }
-
   .hero__acciones {
     position: absolute;
     top: 655px;
@@ -160,22 +154,6 @@ import { FORMA_HERO, FORMA_HERO_MOVIL } from '../lib/forma-hero';
 
   .hero__acciones .btn--borde {
     width: 100%;
-  }
-
-  /* El título del frame móvil (303:4441) no usa el Banner móvil (60/62)
-     sino DM Sans Black 44/48: cuatro renglones de 325 de ancho. En
-     teléfonos de menos de 390 baja en la misma proporción que su ancho
-     (100vw − 65) para seguir en cuatro. */
-  @media (max-width: 767px) {
-    .hero__titulo {
-      font-size: min(44px, (100vw - 65px) * 44 / 325);
-    }
-  }
-
-  @media (min-width: 768px) {
-    .hero__titulo {
-      line-height: 64px;
-    }
   }
 
   /* ---------- Escritorio: la composición del frame ---------- */
@@ -194,15 +172,6 @@ import { FORMA_HERO, FORMA_HERO_MOVIL } from '../lib/forma-hero';
 
     /* Posiciones del frame de 1440, medidas desde la esquina del panel
        (x − 22, y − 21.5). */
-    .hero__titulo {
-      top: 282.5px;
-      right: auto;
-      left: 102px;
-      max-width: min(1196px, 100% - 204px);
-      line-height: 82px;
-      text-align: left;
-    }
-
     .hero__acciones {
       top: 842.5px;
       right: 99px;

@@ -1,8 +1,8 @@
 ---
 /* «¿Cómo participar?» — «Frame 119» (550:1593) de «Desktop - 6»: el título,
    las cuatro tarjetas de los pasos («Frame 116», 550:1595: 285 de ancho, a
-   20 entre sí) y «Agenda tu cita» (306 de ancho), con 66 entre una pieza y
-   la siguiente.
+   20 entre sí) y el botón (306 de ancho), con 66 entre una pieza y la
+   siguiente.
 
    Cada tarjeta («Paso 1», 550:1596): fondo neutral/200, borde de 1 en
    neutral/300, radio 22.84 y 32 × 24 de relleno. El cliente pidió quitar el
@@ -21,9 +21,10 @@
    el título va en Banner; en /karanis es un <h2> en Header 1.
 
    El número es decoración: la lista ordenada ya dice qué paso es cuál.
-   El botón abre el WhatsApp de Luis (AGENDA_URL), como el de «10 minutos
-   con Luis» que viene justo debajo. */
-import { AGENDA_URL, esExterno } from '../../data/site';
+   El botón era «Agenda tu cita»; el cliente pidió cambiarlo por «Separa tu
+   cupo», que abre la pasarela de pago (CUPO_URL) como los de /karanis.
+   Para agendar queda «10 minutos con Luis», que viene justo debajo. */
+import { CUPO_URL } from '../../data/site';
 
 interface Props {
   /** `h1` cuando la sección abre la página (/como-participar). */
@@ -35,9 +36,18 @@ interface Props {
   separacionTablet?: number;
   /** La misma en el teléfono: 60 en /como-participar, 64 en /karanis. */
   separacionMovil?: number;
+  /** `content_category` de «Separa tu cupo» en el pixel de Meta: la página
+      donde está (como_participar o karanis). */
+  categoria: string;
 }
 
-const { nivel: Titulo = 'h2', separacion = 192, separacionTablet = 96, separacionMovil = 64 } = Astro.props;
+const {
+  nivel: Titulo = 'h2',
+  separacion = 192,
+  separacionTablet = 96,
+  separacionMovil = 64,
+  categoria,
+} = Astro.props;
 
 const pasos = [
   'Conoce el proyecto y resuelve dudas',
@@ -45,8 +55,6 @@ const pasos = [
   'Documentación y plan de pagos',
   'Firma el contrato y completa tu aporte',
 ];
-
-const externo = esExterno(AGENDA_URL) ? { target: '_blank', rel: 'noopener' } : {};
 ---
 
 <section
@@ -75,12 +83,14 @@ const externo = esExterno(AGENDA_URL) ? { target: '_blank', rel: 'noopener' } : 
 
   <a
     class="btn btn--primario pasos__boton"
-    href={AGENDA_URL ?? undefined}
-    {...externo}
-    data-pixel="Schedule"
-    data-pixel-nombre="agendar_reunion"
+    href={CUPO_URL}
+    target="_blank"
+    rel="noopener"
+    data-pixel="InitiateCheckout"
+    data-pixel-nombre="separar_cupo_pasos"
+    data-pixel-categoria={categoria}
   >
-    Agenda tu cita
+    Separa tu cupo
   </a>
 </section>
 

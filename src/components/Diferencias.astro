@@ -33,9 +33,9 @@ const filas: { criterio: string; apartamento: Celda; elexa: Celda }[] = [
   {
     criterio: 'Con menos capital',
     apartamento: 'Mínimo $200 millones',
-    elexa: { tramos: ['$120', 'millones'], saltos: ['movil'] },
+    elexa: { tramos: ['Desde $100', 'millones'], saltos: ['movil'] },
   },
-  { criterio: 'Mayor diversificación', apartamento: '1 arrendatario', elexa: '+10 arrendatarios' },
+  { criterio: 'Mayor diversificación', apartamento: '1 arrendatario', elexa: 'Múltiples arrendatarios' },
   {
     criterio: 'Rentabilidad objetivo',
     apartamento: { tramos: ['Valorización + flujo', '3-4% anual'], saltos: ['siempre'] },
@@ -43,8 +43,12 @@ const filas: { criterio: string; apartamento: Celda; elexa: Celda }[] = [
   },
   {
     criterio: 'Gestión',
-    apartamento: 'Sí',
-    elexa: 'Nosotros nos encargamos de todo y así te evitamos dolores de cabeza.',
+    /* «administración» no cabe en la columna gris de un teléfono de hasta
+       440: lleva un guion opcional (­), encendido sólo ahí (ver
+       `hyphens` en el estilo). Con `hyphens: auto` el navegador partía casi
+       todas las palabras. */
+    apartamento: 'Sí, con todos los dolores de cabeza de la adminis­tración',
+    elexa: 'No, nosotros nos encargamos de todo',
   },
 ];
 ---
@@ -286,6 +290,21 @@ const filas: { criterio: string; apartamento: Celda; elexa: Celda }[] = [
 
   .tabla tbody .tabla__apartamento {
     padding-inline: 14px;
+  }
+
+  /* El guion opcional de «adminis-tración» (Gestión) sólo hace falta en
+     teléfonos de hasta 440, donde la palabra es más ancha que la columna
+     gris (110/342 de 100vw − 48, menos 28 de aire). Más ancho se apaga:
+     cabría entera, pero el navegador igual la partiría para llenar el
+     renglón («de la adminis-»). */
+  .tabla td {
+    hyphens: none;
+  }
+
+  @media (max-width: 440px) {
+    .tabla td {
+      hyphens: manual;
+    }
   }
 
   .tabla tbody .tabla__fila:last-child > :not(:first-child) {
