@@ -1,17 +1,22 @@
 ---
-/* Cómo hacer parte — frame "Desktop - 6" (48:2234): el encabezado,
-   «¿Cómo participar?» con los cuatro pasos, «10 minutos con Luis» y la
-   galería de reels.
+/* Cómo hacer parte — frame "Desktop - 6" (48:2234): «¿Cómo participar?»
+   con los cuatro pasos, «10 minutos con Luis», la galería de reels y la
+   invitación a la radiografía financiera.
 
-   La versión nueva del diseño ya no lleva la invitación a la radiografía
-   financiera al final (sigue en la portada, #radiografia): la galería
-   arranca 166 debajo de la banda de Luis y el pie, 181 debajo de la
-   galería. */
+   El cliente pidió quitar el encabezado «Cómo hacer parte» con su párrafo:
+   la página abre directo en los pasos, que llevan el <h1> y quedan a la
+   misma distancia de la barra que el título de las demás páginas.
+
+   La galería arranca 166 debajo de la banda de Luis. La radiografía
+   (#radiografia) se pasó de la portada al final de esta página a pedido
+   del cliente, a 181 de la galería como en la primera versión del frame, y
+   el pie queda a 181 de ella. Es la que abre el enlace de la sala. Los datos que se llenan acá llegan a la hoja
+   con /como-participar en la columna de la página. */
 import Base from '../layouts/Base.astro';
-import EncabezadoPagina from '../components/EncabezadoPagina.astro';
 import Pasos from '../components/participar/Pasos.astro';
 import DiezMinutos from '../components/participar/DiezMinutos.astro';
 import Galeria from '../components/Galeria.astro';
+import Libertad from '../components/Libertad.astro';
 
 /* Reels de @luis_inversionista, descargados de Instagram y pasados a MP4 de
    540 × 960 (el embed de Instagram no deja que arranquen solos). */
@@ -29,15 +34,8 @@ const reels = [
   separacionPie={181}
   pixel={{ evento: 'IntentSignal', propio: true, parametros: { content_name: 'como_participar' } }}
 >
-  <EncabezadoPagina>
-    Cómo hacer <span class="acento">parte</span>
-    <Fragment slot="texto">
-      Ser socio de Elexa es <strong>acceder a los activos más rentables en bienes raíces</strong>, como bodegas, locales,
-      oficinas y rentas cortas a través de estructuras colectivas que hacen mucho más fácil participar en ellos.<br />
-      Conoce nuestros proyectos, agenda una reunión con nuestro equipo y decide si quieres hacer parte.
-    </Fragment>
-  </EncabezadoPagina>
-  <Pasos />
+  <Pasos nivel="h1" separacion={88} separacionTablet={48} separacionMovil={60} />
   <DiezMinutos />
   <Galeria videos={reels} alto={615} altoMuesca={81.5} separacion={166} separacionMovil={137} espacioMovil={32} />
+  <Libertad separacion={181} />
 </Base>

@@ -2,12 +2,12 @@
 /* «Preguntas frecuentes» — panel gris «Vector 1» (20:754, 1397 × 1149) con
    una pestaña elevada en el centro. Dos composiciones, según la página:
 
-   · Portada («Desktop - 1»): la pestaña queda vacía; a la izquierda, el
-     título y el párrafo («Frame 33», 40:1078, 488 de ancho, a 181 del borde
-     de arriba del panel) y debajo, a 74, el símbolo de Elexa en brand/300 al
-     10 % (583:2106, 488 × 537.4); a la derecha, a la altura del título, el
-     acordeón (40:1138) con «Agenda tu cita» (58:2650) centrado debajo, a 41.
-     El video que iba acá pasó a «Lo que hacemos».
+   · Portada: el título y el párrafo en la pestaña, centrados como en
+     /karanis, y debajo las preguntas en dos columnas a todo el ancho, con
+     «Agenda tu cita» centrado al final. El frame («Desktop - 1») ponía el
+     título y el símbolo de Elexa a la izquierda y una sola columna de
+     preguntas a la derecha; el cliente pidió quitar el símbolo y usar todo
+     el espacio para las preguntas, para que la lista no se vea tan larga.
    · /karanis («Desktop - 7», `video`): el título va en la pestaña (550:1570)
      y debajo, el Short de Elexa (550:1655, 488 × 839) a la izquierda y el
      acordeón (560:1876) a la derecha.
@@ -19,9 +19,9 @@
    del trazado, de x = 193.3 a 1201) a su tamaño, en el mismo lugar respecto
    del centro, y debajo el cuerpo, un rectángulo de radio 24 que arranca a
    66.7 del borde de arriba. Entre 768 y 1240 px el panel es un rectángulo
-   redondeado y el video y el símbolo se ocultan.
+   redondeado y el video se oculta.
 
-   Título, video o símbolo y acordeón van en una sola rejilla
+   Título, video y acordeón van en una sola rejilla
    (.faq__cuerpo): cada composición sólo cambia dónde cae cada pieza.
 
    Móvil — panel «Vector 1» (303:4568, 366 × 1588.5) con su propia pestaña
@@ -30,7 +30,8 @@
    todavía no se actualizó) y el acordeón (303:4573) debajo. */
 import FaqAcordeon from './FaqAcordeon';
 import { preguntas as preguntasPortada, type Pregunta } from '../lib/faq';
-import { AGENDA_URL, VIDEO_ELEXA_ID, esExterno } from '../data/site';
+import VideoElexa from './VideoElexa.astro';
+import { AGENDA_URL, esExterno } from '../data/site';
 
 interface Props {
   /** Las de la portada si no se pasan; /karanis trae las suyas. */
@@ -72,31 +73,15 @@ const externo = esExterno(agenda) ? { target: '_blank', rel: 'noopener' } : {};
     </div>
 
     {
-      video ? (
+      video && (
         <div class="faq__video">
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${VIDEO_ELEXA_ID}?rel=0&playsinline=1`}
-            title="Video de Elexa"
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen
-          />
+          <VideoElexa />
         </div>
-      ) : (
-        <img
-          class="faq__simbolo"
-          src="/img/faq/simbolo-faq.svg"
-          alt=""
-          width="488"
-          height="537.379"
-          loading="lazy"
-        />
       )
     }
 
     <div class="faq__columna">
-      <FaqAcordeon client:visible={{ rootMargin: '400px' }} preguntas={preguntas} />
+      <FaqAcordeon client:visible={{ rootMargin: '400px' }} preguntas={preguntas} columnas={video ? 1 : 2} />
       <a
         class="btn btn--primario faq__cta"
         href={agenda ?? undefined}
@@ -140,8 +125,7 @@ const externo = esExterno(agenda) ? { target: '_blank', rel: 'noopener' } : {};
     text-align: center;
   }
 
-  .faq__video,
-  .faq__simbolo {
+  .faq__video {
     display: none;
   }
 
@@ -155,6 +139,16 @@ const externo = esExterno(agenda) ? { target: '_blank', rel: 'noopener' } : {};
   .faq__cta {
     width: 306px;
     max-width: 100%;
+  }
+
+  /* Portada: las preguntas a todo el ancho (en dos columnas desde 1024, ver
+     faq.css) y el botón centrado debajo. */
+  .faq--portada .faq__columna {
+    align-items: stretch;
+  }
+
+  .faq--portada .faq__cta {
+    align-self: center;
   }
 
   /* ---------- Móvil ----------
@@ -210,13 +204,6 @@ const externo = esExterno(agenda) ? { target: '_blank', rel: 'noopener' } : {};
       background: var(--brand-500);
     }
 
-    .faq__video iframe {
-      display: block;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
     .faq__columna {
       gap: var(--space-2xl);
     }
@@ -225,6 +212,19 @@ const externo = esExterno(agenda) ? { target: '_blank', rel: 'noopener' } : {};
   @media (min-width: 768px) {
     .faq {
       padding-inline: 40px;
+    }
+  }
+
+  /* Desde que las preguntas van lado a lado, la portada deja de lado los 590
+     de una columna y usa todo el panel. */
+  @media (min-width: 1024px) {
+    .faq--portada .faq__cuerpo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .faq--portada .faq__cabecera {
+      justify-self: center;
+      max-width: 590px;
     }
   }
 
@@ -301,58 +301,21 @@ const externo = esExterno(agenda) ? { target: '_blank', rel: 'noopener' } : {};
       background: var(--brand-500);
     }
 
-    .faq--video .faq__video iframe {
-      display: block;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
     /* En el frame el botón queda a 122 del borde izquierdo de la columna. */
     .faq--video .faq__cta {
       margin-left: 122px;
     }
 
-    /* -- Portada: título y símbolo a la izquierda (488), el acordeón a la
-       derecha (590), los dos arrancando a 181 del borde de arriba del panel.
-       El acordeón ocupa las dos filas; la segunda se queda con lo que sobra
-       para que el símbolo no baje. El botón, centrado bajo el acordeón, a 41,
-       y 73 hasta el borde de abajo. Entre 1240 y 1440 el panel es más
-       angosto y la columna de la izquierda es la que cede. */
-    .faq--portada {
-      padding-top: 181px;
-      padding-bottom: 73px;
-    }
-
+    /* -- Portada: el título en la pestaña, como en /karanis, y debajo, a 66,
+       las preguntas en dos columnas a lo ancho de los 1200 del contenido
+       (580 cada una, a 40). El botón, centrado debajo, a 56. */
     .faq--portada .faq__cuerpo {
-      grid-template-columns: minmax(0, 488px) 590px;
-      grid-template-rows: auto 1fr;
-      justify-content: space-between;
-      row-gap: 0;
-    }
-
-    .faq--portada .faq__cabecera {
-      grid-area: 1 / 1;
-      text-align: left;
-    }
-
-    .faq--portada .faq__simbolo {
-      display: block;
-      grid-area: 2 / 1;
-      width: 100%;
-      height: auto;
-      margin-top: 74px;
-      opacity: 0.1;
-      pointer-events: none;
+      row-gap: 66px;
     }
 
     .faq--portada .faq__columna {
-      grid-row: 1 / span 2;
-      gap: 41px;
-    }
-
-    .faq--portada .faq__cta {
-      align-self: center;
+      grid-column: 1;
+      gap: 56px;
     }
   }
 </style>

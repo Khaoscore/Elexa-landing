@@ -1,6 +1,11 @@
 ---
 /* La landing: las secciones en el orden del frame "Desktop - 1" (3:78). El
    frame móvil todavía trae el orden anterior; el sitio sigue al escritorio.
+   La radiografía financiera («Libertad», entre la banda de logos y las
+   preguntas) se pasó a /como-participar a pedido del cliente.
+   «Proyectos anteriores» (el mapa de /proyectos) va también acá, a pedido
+   del cliente, justo después de «Proyectos abiertos»: primero en qué se
+   puede invertir hoy y enseguida lo que Elexa ya hizo, antes de los aliados.
 
    Se renderiza en el servidor en cada pedido (no en el build) porque
    «Proyectos abiertos» lee la tabla de Supabase: así un proyecto nuevo sale
@@ -17,9 +22,14 @@ import Diferencias from '../components/Diferencias.astro';
 import ProyectosAbiertos from '../components/ProyectosAbiertos.astro';
 import Cifras from '../components/Cifras.astro';
 import Modelo from '../components/Modelo.astro';
+import ProyectosAnteriores from '../components/proyectos/ProyectosAnteriores.astro';
 import BandaLogos from '../components/BandaLogos.astro';
-import Libertad from '../components/Libertad.astro';
 import Faq from '../components/Faq.astro';
+import { getProyectosAbiertos } from '../lib/proyectos';
+
+/* Una sola consulta para las dos secciones: las tarjetas de «Proyectos
+   abiertos» y la etiqueta «Proyecto abierto» del mapa. */
+const abiertos = await getProyectosAbiertos();
 
 Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
 ---
@@ -35,8 +45,10 @@ Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-re
   <Modelo />
   <Diferencias />
   <Cifras />
-  <ProyectosAbiertos />
-  <BandaLogos margen={79} />
-  <Libertad />
+  <ProyectosAbiertos proyectos={abiertos} />
+  <ProyectosAnteriores abiertos={abiertos} />
+  <!-- 120 como la banda que sigue al mapa en /proyectos: las tarjetas se
+       salen por debajo del panel gris. -->
+  <BandaLogos margen={120} />
   <Faq />
 </Base>

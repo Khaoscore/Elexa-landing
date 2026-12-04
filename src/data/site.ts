@@ -28,15 +28,19 @@ export const RADIOGRAFIA_URL = 'https://florentino.elexa.com.co/radiografia';
 /* «Hablemos», el botón de la barra: la conversación por WhatsApp. */
 export const HABLEMOS_URL = WHATSAPP_URL;
 
-/* El Calendly de Luis para preguntas sobre los proyectos: los dos «Agenda tu
-   cita» de /como-participar (debajo de los pasos y en «10 minutos con Luis»),
-   los de /karanis y la sala. */
+/* El Calendly de Luis para preguntas sobre los proyectos: «Quiero
+   participar» de /karanis (la foto de la fachada) y «Quiero agendar mi
+   cita» de la sala. Los «Agenda tu cita» ya no lo usan (ver AGENDA_URL). */
 export const CITA_LUIS_URL: string | null = 'https://calendly.com/lfpuerto-elexa/q-a-proyectos';
 
-/* «Agenda tu cita» de la barra, las preguntas frecuentes de la portada y la
-   radiografía: el mismo Calendly de Luis, para que todos los «Agenda tu cita»
-   lleven al mismo lugar. La conversación por WhatsApp queda en «Hablemos». */
-export const AGENDA_URL: string | null = CITA_LUIS_URL;
+/* Todos los «Agenda tu cita» del sitio: el del menú del teléfono, los dos
+   de /como-participar y de /karanis (debajo de los pasos y en «10 minutos
+   con Luis»), el de las preguntas frecuentes y el del cierre de la
+   radiografía. El cliente pidió que abran el WhatsApp de Luis (333 430 7840)
+   en vez del Calendly; va con el mensaje ya escrito, como «Conoce más» en
+   /karanis, para que Luis sepa que le escriben para agendar. */
+const MENSAJE_CITA = 'Hola, Luis. Quisiera agendar una cita para conocer los proyectos de Elexa.';
+export const AGENDA_URL: string | null = `https://api.whatsapp.com/send?phone=573334307840&text=${encodeURIComponent(MENSAJE_CITA)}`;
 
 /* «Separa tu cupo» (/karanis y «Separo mi cupo» de la sala): la pasarela de
    pago de inversionistas de Elexa, la misma de las landings de Florentino y
@@ -46,9 +50,16 @@ export const CUPO_URL = 'https://micrositios.avalpaycenter.com/elexa-inversionis
 /* «Log in», el botón de la barra: el portal de inversionistas (Agora). */
 export const LOGIN_URL: string | null = 'https://elexa.portal.agorareal.com/#/login?redirectUrl=%2F';
 
-/* El Short de Elexa (youtube.com/shorts/{id}): al lado de «Lo que hacemos» en
-   la portada y en las preguntas frecuentes de /karanis. */
-export const VIDEO_ELEXA_ID = 'o02hGseJOzQ';
+/* El Short de Elexa, «¿Qué hacemos en Elexa?» (youtube.com/shorts/q_zfAW0HH6k),
+   servido desde el sitio para que corra en bucle con un botón de sonido
+   (src/components/VideoElexa.astro): al lado de «Lo que hacemos» en la
+   portada y en las preguntas frecuentes de /karanis. `src` es la ruta sin
+   extensión: al lado van .webm, .mp4 y -poster.webp. Cómo generarlos desde
+   el Short: ver el README. */
+export const VIDEO_ELEXA = {
+  src: '/img/video-elexa/que-hacemos-en-elexa',
+  titulo: '¿Qué hacemos en Elexa?',
+};
 
 /* «Ver más proyectos» (portada) y «Ver espacios disponibles» (/proyectos). */
 export const PROYECTOS_URL = '/proyectos';

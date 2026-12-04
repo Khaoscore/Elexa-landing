@@ -22,7 +22,10 @@
    respuesta; al cerrar se encoge con ella y en el último tramo vuelve a ser
    el borde. Para eso la que se está cerrando lleva .faq__item--cerrando
    hasta que termina la transición del alto. El «+» es CSS (dos barras) para que
-   gire hasta quedar en «−». Ver faq.css. */
+   gire hasta quedar en «−». Ver faq.css.
+
+   En la portada las preguntas van en dos columnas (`columnas={2}`): dos
+   listas con el mismo estado, así sigue habiendo una sola abierta. */
 import { useId, useState, type CSSProperties } from 'react';
 import type { Pregunta } from '../lib/faq';
 import { estiloMuescas } from '../lib/formas';
@@ -38,9 +41,16 @@ const FORMA_ABIERTA = {
   '--marco-trazo-movil': MOVIL['--muescas-trazo'],
 } as CSSProperties;
 
-type Props = { preguntas: Pregunta[] };
+type Props = {
+  preguntas: Pregunta[];
+  /** `2` reparte las preguntas en dos listas, la primera mitad (la de más,
+      si son impares) y la segunda, que faq.css pone lado a lado en
+      pantallas anchas. Cada lista crece por su cuenta: abrir una respuesta
+      no corre la otra columna. Sigue habiendo una sola abierta. */
+  columnas?: 1 | 2;
+};
 
-export default function FaqAcordeon({ preguntas }: Props) {
+export default function FaqAcordeon({ preguntas, columnas = 1 }: Props) {
   const base = useId();
   const inicial = preguntas.findIndex((p) => p.abierta);
   const [abierta, setAbierta] = useState<number | null>(inicial === -1 ? null : inicial);
@@ -53,9 +63,10 @@ export default function FaqAcordeon({ preguntas }: Props) {
     setAbierta(abierta === i ? null : i);
   }
 
-  return (
+  const lista = (desde: number, hasta: number) => (
     <ul className="faq__lista" role="list">
-      {preguntas.map((item, i) => {
+      {preguntas.slice(desde, hasta).map((item, j) => {
+        const i = desde + j;
         const esAbierta = abierta === i;
         const boton = `${base}-boton-${i}`;
         const panel = `${base}-panel-${i}`;
@@ -112,6 +123,16 @@ export default function FaqAcordeon({ preguntas }: Props) {
         );
       })}
     </ul>
+  );
+
+  if (columnas === 1) return lista(0, preguntas.length);
+
+  const mitad = Math.ceil(preguntas.length / 2);
+  return (
+    <div className="faq__columnas">
+      {lista(0, mitad)}
+      {lista(mitad, preguntas.length)}
+    </div>
   );
 }
 

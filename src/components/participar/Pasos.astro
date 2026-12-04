@@ -1,37 +1,43 @@
 ---
-/* «¿Cómo participar?» — «Frame 119» (550:1593) de «Desktop - 6»: el título
-   en Header 1, las cuatro tarjetas de los pasos («Frame 116», 550:1595: 285
-   × 412, a 20 entre sí) y «Agenda tu cita» (306 de ancho), con 66 entre una
-   pieza y la siguiente.
+/* «¿Cómo participar?» — «Frame 119» (550:1593) de «Desktop - 6»: el título,
+   las cuatro tarjetas de los pasos («Frame 116», 550:1595: 285 de ancho, a
+   20 entre sí) y «Agenda tu cita» (306 de ancho), con 66 entre una pieza y
+   la siguiente.
 
    Cada tarjeta («Paso 1», 550:1596): fondo neutral/200, borde de 1 en
-   neutral/300, radio 22.84 y 32 × 24 de relleno. Arriba, el símbolo de
-   Elexa en lila al 40 % (235 × 265.6, de lado a lado del relleno) y encima
-   el número (120/82 en brand/300), apoyado en el fondo de una caja de 262;
-   24 más abajo, el paso en Header 4 (24/30) en ink/300.
+   neutral/300, radio 22.84 y 32 × 24 de relleno. El cliente pidió quitar el
+   símbolo de Elexa que iba detrás del número, así que la tarjeta se
+   reordenó: el número (120/82 en brand/300) arriba, y abajo una raya corta
+   en magenta y el paso en Header 4 (24/30) en ink/300. Mide 320 de alto en
+   vez de 412 para que no quede el hueco del símbolo.
 
    Lo de adentro se mide contra el ancho de la tarjeta (`--u` es un px de
    los 285 de Figma), así en pantallas más angostas la tarjeta se achica
-   entera y el número no se sale; sólo el texto tiene un piso de 16. El
-   diseño del teléfono todavía muestra los siete pasos de la versión
-   anterior: hasta que se actualice, bajo 1024 las tarjetas van de a dos,
-   de 285 como mucho.
+   entera y el número no se sale; sólo el texto tiene un piso de 16. Bajo
+   1024 las tarjetas van de a dos, de 285 como mucho.
+
+   En /como-participar la sección abre la página (el encabezado «Cómo hacer
+   parte» se quitó a pedido del cliente), así que el título es el <h1> y
+   el título va en Banner; en /karanis es un <h2> en Header 1.
 
    El número es decoración: la lista ordenada ya dice qué paso es cuál.
-   El botón abre el Calendly de Luis, como el de «10 minutos con Luis» que
-   viene justo debajo. */
-import { CITA_LUIS_URL, esExterno } from '../../data/site';
+   El botón abre el WhatsApp de Luis (AGENDA_URL), como el de «10 minutos
+   con Luis» que viene justo debajo. */
+import { AGENDA_URL, esExterno } from '../../data/site';
 
 interface Props {
-  /** Distancia con lo de arriba en escritorio: 148 en /como-participar
-      (desde el encabezado) y 192 en /karanis (desde la foto de la
-      fachada). Entre 768 y 1240 es siempre 96. */
+  /** `h1` cuando la sección abre la página (/como-participar). */
+  nivel?: 'h1' | 'h2';
+  /** Distancia con lo de arriba en escritorio: 88 en /como-participar
+      (desde la barra) y 192 en /karanis (desde la foto de la fachada). */
   separacion?: number;
-  /** La misma en el teléfono: 61 en /como-participar, 64 en /karanis. */
+  /** La misma entre 768 y 1240: 48 en /como-participar, 96 en /karanis. */
+  separacionTablet?: number;
+  /** La misma en el teléfono: 60 en /como-participar, 64 en /karanis. */
   separacionMovil?: number;
 }
 
-const { separacion = 148, separacionMovil = 61 } = Astro.props;
+const { nivel: Titulo = 'h2', separacion = 192, separacionTablet = 96, separacionMovil = 64 } = Astro.props;
 
 const pasos = [
   'Conoce el proyecto y resuelve dudas',
@@ -40,34 +46,26 @@ const pasos = [
   'Firma el contrato y completa tu aporte',
 ];
 
-const externo = esExterno(CITA_LUIS_URL) ? { target: '_blank', rel: 'noopener' } : {};
+const externo = esExterno(AGENDA_URL) ? { target: '_blank', rel: 'noopener' } : {};
 ---
 
 <section
   class="pasos contenedor"
   aria-labelledby="pasos-titulo"
-  style={`--separacion:${separacion}px;--separacion-movil:${separacionMovil}px`}
+  style={`--separacion:${separacion}px;--separacion-tablet:${separacionTablet}px;--separacion-movil:${separacionMovil}px`}
 >
-  <h2 class="display t-h1" id="pasos-titulo">¿Cómo <span class="acento">participar?</span></h2>
+  <Titulo class:list={['display', Titulo === 'h1' ? 't-banner' : 't-h1']} id="pasos-titulo">
+    ¿Cómo <span class="acento">participar?</span>
+  </Titulo>
 
   <ol class="pasos__lista" role="list">
     {
       pasos.map((paso, i) => (
         <li class="paso">
           <div class="paso__tarjeta">
-            <div class="paso__cifra">
-              <img
-                class="paso__simbolo"
-                src="/img/participar/simbolo-paso.svg"
-                alt=""
-                width="235"
-                height="265.6"
-                loading="lazy"
-              />
-              <span class="paso__numero display" aria-hidden="true">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-            </div>
+            <span class="paso__numero display" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
             <p class="paso__texto display">{paso}</p>
           </div>
         </li>
@@ -77,7 +75,7 @@ const externo = esExterno(CITA_LUIS_URL) ? { target: '_blank', rel: 'noopener' }
 
   <a
     class="btn btn--primario pasos__boton"
-    href={CITA_LUIS_URL ?? undefined}
+    href={AGENDA_URL ?? undefined}
     {...externo}
     data-pixel="Schedule"
     data-pixel-nombre="agendar_reunion"
@@ -111,41 +109,23 @@ const externo = esExterno(CITA_LUIS_URL) ? { target: '_blank', rel: 'noopener' }
     display: flex;
   }
 
+  /* El número arriba y el paso abajo: si un paso tiene más renglones que
+     los de su fila, la tarjeta crece y el número sigue en su lugar. */
   .paso__tarjeta {
     --u: calc(100cqw / 285);
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: calc(24 * var(--u));
-    overflow: clip;
+    justify-content: space-between;
+    gap: calc(40 * var(--u));
+    min-height: calc(320 * var(--u));
     padding: calc(32 * var(--u)) calc(24 * var(--u));
     border: 1px solid var(--neutral-300);
     border-radius: calc(22.84 * var(--u));
     background: var(--neutral-200);
   }
 
-  /* El símbolo y el número van juntos: si la tarjeta es más alta que su
-     contenido (un paso de más renglones en la misma fila), se centran los
-     dos y el número no se despega del símbolo. */
-  .paso__cifra {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    height: calc(262 * var(--u));
-  }
-
-  .paso__simbolo {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: auto;
-    opacity: 0.4;
-  }
-
   .paso__numero {
-    position: relative;
     color: var(--brand-300);
     font-size: calc(120 * var(--u));
     line-height: calc(82 * var(--u));
@@ -156,6 +136,17 @@ const externo = esExterno(CITA_LUIS_URL) ? { target: '_blank', rel: 'noopener' }
     color: var(--ink-300);
     font-size: max(16px, calc(24 * var(--u)));
     line-height: 1.25;
+  }
+
+  /* La raya corta en magenta que separa el número del paso. */
+  .paso__texto::before {
+    content: '';
+    display: block;
+    width: calc(40 * var(--u));
+    height: max(3px, calc(4 * var(--u)));
+    margin-bottom: calc(16 * var(--u));
+    border-radius: var(--radius-full);
+    background: var(--accent-300);
   }
 
   .pasos__boton {
@@ -174,7 +165,7 @@ const externo = esExterno(CITA_LUIS_URL) ? { target: '_blank', rel: 'noopener' }
   @media (min-width: 768px) {
     .pasos {
       gap: var(--space-2xl);
-      margin-top: 96px;
+      margin-top: var(--separacion-tablet);
     }
 
     .pasos__lista {
@@ -188,8 +179,8 @@ const externo = esExterno(CITA_LUIS_URL) ? { target: '_blank', rel: 'noopener' }
     }
   }
 
-  /* El encabezado termina en y = 369 y el título arranca en 517; título,
-     tarjetas y botón, a 66. Con 1200 de contenido las tarjetas miden 285. */
+  /* Título, tarjetas y botón, a 66. Con 1200 de contenido las tarjetas
+     miden 285. */
   @media (min-width: 1240px) {
     .pasos {
       gap: 66px;

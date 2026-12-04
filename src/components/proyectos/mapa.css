@@ -9,10 +9,123 @@
 }
 
 /* ============================== MAPA ============================== */
+/* Al subir hasta el mapa (al elegir desde una tarjeta) queda debajo de la
+   barra fija, que tapaba el buscador y los filtros. */
 .mapa {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
+  scroll-margin-top: 80px;
+}
+
+/* ---------- Filtros y recorrido ----------
+   Píldoras blancas sobre el mapa, arriba a la izquierda (a la derecha del
+   panel desde 1024) y el botón del recorrido al final, contra los controles
+   de zoom. En el teléfono van en una fila encima del mapa (ver abajo). */
+.mapa__controles {
+  position: absolute;
+  top: 12px;
+  right: 56px;
+  left: 12px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+.mapa__controles > * {
+  pointer-events: auto;
+}
+
+.mapa__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* `flex: none`: en la fila del teléfono, que se desliza, no se encogen. */
+.mapa__filtro,
+.mapa__recorrido {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--neutral-100);
+  color: var(--brand-500);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(29, 11, 48, 0.18);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.mapa__filtro:hover {
+  background: var(--neutral-200);
+}
+.mapa__filtro[aria-pressed='true'] {
+  background: var(--brand-300);
+  color: var(--neutral-100);
+}
+
+.mapa__filtro-cantidad {
+  min-width: 22px;
+  padding: 3px 6px;
+  border-radius: var(--radius-full);
+  background: var(--brand-300-tint);
+  color: var(--brand-300);
+  font-size: 13px;
+  text-align: center;
+}
+.mapa__filtro[aria-pressed='true'] .mapa__filtro-cantidad {
+  background: rgba(255, 255, 255, 0.2);
+  color: inherit;
+}
+
+.mapa__recorrido {
+  margin-left: auto;
+  background: var(--brand-500);
+  color: var(--neutral-100);
+}
+.mapa__recorrido:hover {
+  background: var(--brand-300);
+}
+.mapa__recorrido svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+/* La rayita de abajo se llena hasta el proyecto siguiente. */
+.mapa__recorrido-barra {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--accent-300);
+  transform-origin: left;
+  animation: mapa-recorrido linear both;
+}
+@keyframes mapa-recorrido {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /* z-index 0 encierra las capas de Leaflet (que llegan a 1000) para que el
@@ -109,6 +222,42 @@
   font-size: 24px;
   line-height: 30px;
   white-space: nowrap;
+}
+
+/* «Quiero invertir aquí» (sólo en los proyectos abiertos): abajo al centro
+   de la foto, en el morado de los botones o en el color de su marca. */
+/* `max-content`: anclado al 50 %, se encogía a la mitad de la foto y la
+   flecha quedaba en 0. */
+.mapa__invertir {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  width: max-content;
+  translate: -50% 0;
+  background: var(--brand-300);
+  color: var(--neutral-100);
+  font-size: 18px;
+  box-shadow: 0 6px 18px rgba(29, 11, 48, 0.35);
+}
+.mapa__invertir:hover {
+  background: var(--brand-300-hover);
+}
+.mapa__invertir svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mapa__ficha--marca .mapa__invertir {
+  background: var(--marca);
+  color: var(--marca-sobre);
+}
+.mapa__ficha--marca .mapa__invertir:hover {
+  background: var(--marca-hover);
 }
 
 /* Los botones redondos de 74 de «Proyectos abiertos», contra los bordes de
@@ -286,6 +435,36 @@
 .pin--elegido {
   transform-origin: 43px 117px;
   transition: transform 0.2s;
+}
+
+/* Al pasar el mouse por una tarjeta, su pin sube por encima de los demás,
+   crece y da un salto (MapaProyectos.tsx pone la clase). El salto va en
+   `translate`, aparte del `transform` del tamaño. Con !important para ganarle
+   al z-index que Leaflet y Mapbox ponen en el style del marcador. */
+.pin-mapa.pin-mapa--resaltado {
+  z-index: 20 !important;
+}
+.pin-mapa--resaltado .pin--chico {
+  transform: scale(1.3);
+}
+.mapa__lienzo--lejos .pin-mapa--resaltado .pin--chico {
+  transform: scale(0.9);
+}
+.pin-mapa--resaltado .pin--elegido {
+  transform: scale(1.1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pin-mapa--resaltado .pin {
+    animation: pin-salto 0.5s ease-out;
+  }
+}
+@keyframes pin-salto {
+  40% {
+    translate: 0 -12px;
+  }
+  70% {
+    translate: 0 2px;
+  }
 }
 @media (hover: hover) {
   .pin--chico:hover {
@@ -475,11 +654,37 @@
   transition:
     background-color 0.3s ease,
     transform 0.3s ease,
-    margin 0.3s ease;
+    margin 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Toda la tarjeta elige el proyecto (MapaProyectos.tsx): al pasar el mouse
+   la foto se acerca un poco y, desde 1024 (donde la fila deja lugar arriba
+   y abajo), la tarjeta sube (ver abajo). */
+@media (hover: hover) {
+  .anterior {
+    cursor: pointer;
+  }
+  .anterior:hover .anterior__foto {
+    transform: scale(1.06);
+  }
 }
 
 .anterior__marco {
   position: relative;
+  overflow: hidden;
+  border-radius: 11px;
+}
+
+.anterior__marco .anterior__foto {
+  transition: transform 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anterior,
+  .anterior__marco .anterior__foto {
+    transition: none;
+  }
 }
 
 .anterior__foto {
@@ -638,19 +843,54 @@
   }
 
   /* «Rectangle 16» (342 × 809) a 31 del párrafo, y el panel termina 47 más
-     abajo (la ficha se sale 17 y deja 30 hasta el borde). La barra fija tapa
-     los primeros 68 px de la pantalla: «Ver proyecto» deja el mapa debajo. */
+     abajo (la ficha se sale 17 y deja 30 hasta el borde). Arriba del mapa,
+     la fila de filtros. */
   .mapa {
     grid-row: 1;
     position: relative;
     display: block;
     margin: 31px 12px 47px;
-    scroll-margin-top: 80px;
   }
 
   .mapa__lienzo {
     height: 809px;
     border-radius: var(--radius-card);
+  }
+
+  /* Filtros y recorrido en una fila encima del mapa, de borde a borde del
+     panel gris, que se desliza de costado si no entra (el relleno deja ver
+     la sombra de las píldoras). */
+  .mapa__controles {
+    position: static;
+    flex-wrap: nowrap;
+    margin: -4px -12px 8px;
+    padding: 4px 12px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    pointer-events: auto;
+  }
+  .mapa__controles::-webkit-scrollbar {
+    display: none;
+  }
+  .mapa__filtros {
+    flex-wrap: nowrap;
+  }
+  .mapa__filtro,
+  .mapa__recorrido {
+    min-height: 36px;
+    font-size: 14px;
+  }
+
+  .mapa__invertir {
+    bottom: 8px;
+    min-height: 36px;
+    padding: 6px 14px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .mapa__invertir svg {
+    width: 16px;
+    height: 16px;
   }
 
   /* ---------- Ficha flotante — «Frame 87» (342 × 336) ---------- */
@@ -796,9 +1036,12 @@
     background: var(--neutral-200);
   }
 
+  .anterior__marco,
+  .anterior__foto {
+    border-radius: 9.24px;
+  }
   .anterior__foto {
     height: 148.62px;
-    border-radius: 9.24px;
   }
 
   .anterior__abierto {
@@ -862,6 +1105,14 @@
     position: absolute;
     inset: 0;
     height: auto;
+  }
+
+  /* A la derecha del panel (22 + 400 + 22), a la altura de su borde de
+     arriba. */
+  .mapa__controles {
+    top: 21px;
+    right: 60px;
+    left: 444px;
   }
 
   .mapa__panel {
@@ -936,6 +1187,14 @@
     scroll-margin-inline: 16.25px;
     transform: scale(1.1231);
   }
+
+  /* Sube 6 de los 24 que la fila deja libres arriba. */
+  @media (hover: hover) {
+    .anterior:not(.anterior--elegido):hover {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 20px rgba(29, 11, 48, 0.16);
+    }
+  }
 }
 
 /* «Frame 87» a 613 de ancho: el diseño lo agrandó un 7 % (relleno 34.24 ×
@@ -949,6 +1208,11 @@
     width: 613px;
     padding: 34.24px 25.68px;
     border-radius: 25.68px;
+  }
+
+  /* 22 + 613 + 22. */
+  .mapa__controles {
+    left: 657px;
   }
 
   .mapa__buscador {

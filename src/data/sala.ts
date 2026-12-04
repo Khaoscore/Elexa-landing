@@ -19,7 +19,8 @@ const SALA_URL = `${SITE_URL}/sala`;
 /* Destinos de los botones y redes.
 
    «Quiero agendar mi cita» abre el Calendly de Luis para preguntas sobre los
-   proyectos, el mismo de «10 minutos con Luis» (CITA_LUIS_URL en site.ts).
+   proyectos (CITA_LUIS_URL en site.ts). Los «Agenda tu cita» del sitio ya
+   no lo usan: abren el WhatsApp de Luis (AGENDA_URL).
    Si ese enlace se quita, cae al WhatsApp de Elexa.
 
    La pasarela es la de inversionistas de Elexa que usaba Florentino
@@ -92,14 +93,14 @@ export const SALA_CONFIG = {
      define acá; el panel sólo decide cuándo se ve. Si `url` queda vacío, el
      panel avisa y en la sala no aparece nada.
 
-     Apunta a la radiografía financiera, que vive en la portada del sitio
-     (sección «Libertad», #radiografia). Para dejar la tarjeta apagada,
-     `url: ''`. */
+     Apunta a la radiografía financiera, que vive al final de
+     /como-participar (sección «Libertad», #radiografia). Para dejar la
+     tarjeta apagada, `url: ''`. */
   ENLACE: {
     titulo: 'Completa tu radiografía financiera',
     descripcion:
       'Este artefacto te ayudará a entender mejor las implicaciones financieras de tus inversiones.',
-    url: `${SITE_URL}/#radiografia`,
+    url: `${SITE_URL}/como-participar#radiografia`,
     boton: 'Abrir enlace',
   },
 

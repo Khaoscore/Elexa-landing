@@ -21,7 +21,9 @@
    «Proyecto abierto» no está en la hoja: lo lleva el que se llame como uno
    de los proyectos abiertos (tabla `proyectos`), sin contar mayúsculas ni
    tildes, solo o con algo más después: «Karanis I» en la hoja es Karanis.
-   Así, al despublicar el proyecto abierto la etiqueta se va sola.
+   Así, al despublicar el proyecto abierto la etiqueta se va sola. De ese
+   proyecto abierto toma también su enlace, el del botón «Quiero invertir
+   aquí» de la ficha del mapa.
 
    Los que tienen marca propia (src/data/marcas.ts, con la misma regla de
    nombres) llevan su pin, su sello y sus colores en el mapa.
@@ -52,6 +54,8 @@ export type ProyectoAnterior = {
   caracteristicas: string[];
   /** Se llama igual que uno de los proyectos abiertos. */
   abierto: boolean;
+  /** El enlace de ese proyecto abierto (su «Ver proyecto»); null si no lo es. */
+  enlace: string | null;
   /** Pin, sello y colores propios; null = los de Elexa. */
   marca: Marca | null;
   latitud: number;
@@ -122,6 +126,7 @@ export function aAnterior(fila: FilaAnterior): ProyectoAnterior | null {
       .map((c) => limpio(c))
       .filter(Boolean),
     abierto: false,
+    enlace: null,
     marca: marcas.find((m) => seLlamaComo(nombre, m.nombre))?.marca ?? null,
     ...ubicacion,
   };
@@ -131,8 +136,10 @@ export function aAnterior(fila: FilaAnterior): ProyectoAnterior | null {
    números: 12002 antes que 12010. */
 const porCodigo = (a: ProyectoAnterior, b: ProyectoAnterior) => a.id.localeCompare(b.id, 'es', { numeric: true });
 
-/** @param abiertos los nombres de los proyectos abiertos (tabla `proyectos`). */
-export async function getProyectosAnteriores(abiertos: string[] = []): Promise<ProyectoAnterior[]> {
+/** @param abiertos los proyectos abiertos (tabla `proyectos`): su nombre y su enlace. */
+export async function getProyectosAnteriores(
+  abiertos: { nombre: string; enlace: string }[] = [],
+): Promise<ProyectoAnterior[]> {
   try {
     const filas = hayBaseDeDatos
       ? await consultar<FilaAnterior>('propiedades_elexa', { select: '*' })
@@ -142,7 +149,10 @@ export async function getProyectosAnteriores(abiertos: string[] = []): Promise<P
     if (!filas.length) console.warn('[anteriores] `propiedades_elexa` vino vacía (¿falta la política de lectura?).');
     return filas
       .flatMap((fila) => aAnterior(fila) ?? [])
-      .map((p) => ({ ...p, abierto: abiertos.some((a) => seLlamaComo(p.nombre, a)) }))
+      .map((p) => {
+        const abierto = abiertos.find((a) => seLlamaComo(p.nombre, a.nombre));
+        return { ...p, abierto: Boolean(abierto), enlace: abierto?.enlace || null };
+      })
       .sort(porCodigo);
   } catch (error) {
     console.error('[anteriores] No se pudo leer la tabla `propiedades_elexa` de Supabase:', error);
