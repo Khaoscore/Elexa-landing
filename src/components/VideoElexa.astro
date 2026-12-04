@@ -1,0 +1,152 @@
+---
+/* El Short de Elexa servido desde el sitio y no desde YouTube: así corre en
+   bucle sin la barra del título ni el botón de reproducir encima. Va al lado
+   de «Lo que hacemos» (portada) y en las preguntas frecuentes de /karanis;
+   el marco (tamaño, radio, fondo) lo pone cada sección y esto lo llena.
+
+   Como los reels de la galería: arranca solo y sin sonido (lo único que
+   dejan los navegadores) salvo que la persona haya pedido menos movimiento,
+   y fuera de la pantalla se pausa. «Activar sonido» lo vuelve al principio
+   para que se escuche entero; «Silenciar» lo deja otra vez en bucle mudo
+   (o quieto, con menos movimiento).
+
+   WebM (VP9 + Opus) y un MP4 (H.264 + AAC) para iPhone/iPad con iOS anterior
+   a 17.4, que no leen WebM: a diferencia del hero, acá el video es el
+   contenido y no basta con el póster. Cómo generarlos: ver el README. */
+import { VIDEO_ELEXA } from '../data/site';
+---
+
+<div class="video-elexa">
+  <video
+    muted
+    loop
+    playsinline
+    preload="none"
+    poster={`${VIDEO_ELEXA.src}-poster.webp`}
+    width="720"
+    height="1280"
+    aria-label={VIDEO_ELEXA.titulo}
+  >
+    <source src={`${VIDEO_ELEXA.src}.webm`} type='video/webm; codecs="vp9, opus"' />
+    <source src={`${VIDEO_ELEXA.src}.mp4`} type="video/mp4" />
+  </video>
+  <button class="video-elexa__sonido" type="button" data-sonido="false">
+    <svg class="video-elexa__sin-sonido" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M11 5 6 9H2v6h4l5 4V5Z"></path>
+      <path d="m23 9-6 6M17 9l6 6"></path>
+    </svg>
+    <svg class="video-elexa__con-sonido" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M11 5 6 9H2v6h4l5 4V5Z"></path>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+    <span class="video-elexa__etiqueta">Activar sonido</span>
+  </button>
+</div>
+
+<script>
+  const menosMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const caja of document.querySelectorAll<HTMLElement>('.video-elexa')) {
+    const video = caja.querySelector('video');
+    const boton = caja.querySelector<HTMLButtonElement>('.video-elexa__sonido');
+    const etiqueta = boton?.querySelector('.video-elexa__etiqueta');
+    if (!video || !boton || !etiqueta) continue;
+
+    let visible = false;
+
+    const ponerSonido = (activar: boolean) => {
+      video.muted = !activar;
+      boton.dataset.sonido = String(activar);
+      etiqueta.textContent = activar ? 'Silenciar' : 'Activar sonido';
+    };
+
+    /* Si el navegador no deja reproducirlo con sonido, vuelve al bucle mudo
+       en vez de quedarse quieto. */
+    const actualizar = () => {
+      if (visible && (!video.muted || !menosMovimiento.matches)) {
+        video.play().catch((error: DOMException) => {
+          if (error.name !== 'NotAllowedError' || video.muted) return;
+          ponerSonido(false);
+          actualizar();
+        });
+      } else video.pause();
+    };
+
+    new IntersectionObserver(([entrada]) => {
+      visible = entrada.isIntersecting;
+      actualizar();
+    }).observe(video);
+
+    menosMovimiento.addEventListener('change', actualizar);
+
+    boton.addEventListener('click', () => {
+      const activar = video.muted;
+      ponerSonido(activar);
+      if (activar) video.currentTime = 0;
+      actualizar();
+    });
+  }
+</script>
+
+<style>
+  .video-elexa {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .video-elexa video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Abajo al centro, sobre el escritorio del video (los rótulos del Short
+     van a media altura). 44 de alto: el mínimo cómodo para el dedo. */
+  .video-elexa__sonido {
+    position: absolute;
+    bottom: var(--space-md);
+    left: 50%;
+    translate: -50% 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px 0 14px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--brand-300);
+    color: var(--neutral-100);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(29, 11, 48, 0.3);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  .video-elexa__sonido:hover {
+    background: var(--brand-300-hover);
+  }
+
+  .video-elexa__sonido svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .video-elexa__sonido svg path:first-child {
+    fill: currentColor;
+  }
+
+  .video-elexa__sonido[data-sonido='true'] .video-elexa__sin-sonido,
+  .video-elexa__sonido[data-sonido='false'] .video-elexa__con-sonido {
+    display: none;
+  }
+</style>

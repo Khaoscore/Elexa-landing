@@ -275,60 +275,106 @@ reproduce tal cual:
   lo pone en la muesca de la foto, como en escritorio.
 - **Enlaces**: los destinos que todavía no existen están en `null` en
   `src/data/site.ts` (Log in, legales…) y se ven pero no navegan. Todos los
-  «Agenda tu cita» abren el Calendly de Luis (`CITA_LUIS_URL`). En
+  «Agenda tu cita» abren el WhatsApp de Luis con un mensaje ya escrito
+  (`AGENDA_URL`); el Calendly (`CITA_LUIS_URL`) queda para «Quiero
+  participar» de /karanis y la sala. En
   «Síguenos» del pie, Instagram y YouTube apuntan a los perfiles que nombra
   el diseño (@elexa_real_estate, @luis_inversionista).
 
 ## Video del hero
 
-El fondo del hero de la portada es `public/img/hero/Elexa_hero.webm`
-(1920 × 1080, 24,4 s, en bucle y sin sonido), con un velo oscuro encima para
-que el texto blanco se lea en los momentos claros. Al lado van:
+El fondo del hero de la portada es un video en bucle y sin sonido, con un
+velo oscuro encima para que el texto blanco se lea en los momentos claros.
+Edición entrega dos montajes (H.264, 29,2 s), que quedan como originales en
+`public/img/hero/`:
 
-- `Elexa_hero-movil.webm`: un corte vertical del centro para teléfonos
-  (516 × 1080), más liviano (1,4 MB contra 3,4).
-- `Elexa_hero-poster.jpg`: el primer cuadro como imagen fija. Es lo que se ve
-  mientras carga y lo único que ven quienes tienen activado «reducir
-  movimiento» en su sistema o un iPhone/iPad con iOS anterior a 17.4 (no leen
-  WebM; no hay versión MP4 a propósito).
+- `Elexa_Hero_Desktop.mp4` (1920 × 1080, con sonido) →
+  `Elexa_Hero_Desktop.webm`, sin sonido, para pantallas de 768 en adelante
+  (4 MB, contra 13 del original).
+- `Elexa_Hero_Mobile.mp4` (1080 × 1920) → `Elexa_Hero_Mobile.webm`, bajado a
+  608 × 1080, para teléfonos (1,9 MB, contra 11 del original). Es un montaje vertical propio, no un
+  recorte del horizontal: los rótulos («Proyecto E»…) ya vienen ubicados para
+  el formato.
+- `Elexa_Hero_Desktop-poster.jpg` y `Elexa_Hero_Mobile-poster.jpg`: el primer
+  cuadro de cada uno como imagen fija. Es lo que se ve mientras carga y lo
+  único que ven quienes tienen activado «reducir movimiento» en su sistema o
+  un iPhone/iPad con iOS anterior a 17.4 (no leen WebM; no hay versión MP4 a
+  propósito). Va en un `<picture>` debajo del video, porque el atributo
+  `poster` no deja elegir imagen por tamaño de pantalla.
 
-El original que entregó edición (`Video_hero.mp4`, H.264) abre con un fundido
-desde negro de 15 cuadros y cierra con otro a negro. Esos 15 cuadros se pasan
-al final: el bucle se ve igual (imagen → negro → imagen), pero el video
-arranca en un cuadro con imagen, que es el mismo del póster, y el paso del
-póster al video no se nota.
+Los dos abren con un fundido desde negro de 15 cuadros y cierran con otro a
+negro. Esos 15 cuadros se pasan al final: el bucle se ve igual (imagen →
+negro → imagen), pero el video arranca en un cuadro con imagen, que es el
+mismo del póster, y el paso del póster al video no se nota.
 
-Para cambiar el video, generar los tres archivos con [ffmpeg](https://ffmpeg.org)
-desde el original y, si el nuevo no abre con 15 cuadros de fundido, ajustar
-`N` (con `N=0` no se rota nada). Conviene usar nombres nuevos y cambiar las
-rutas en `src/components/Hero.astro`: `/img/*` se guarda un día en el
-navegador (ver `astro.config.mjs`), así que con el mismo nombre algunos
-seguirían viendo el anterior. VBR de dos pasadas con un promedio fijo y no CRF:
-las tomas aéreas tienen mucho detalle y a CRF 40 el de escritorio pesaba 9 MB.
+Para cambiar el video, generar los cuatro archivos con
+[ffmpeg](https://ffmpeg.org) desde los originales y, si los nuevos no abren
+con 15 cuadros de fundido, ajustar `N` (con `N=0` no se rota nada). Conviene
+usar nombres nuevos y cambiar las rutas en `src/components/Hero.astro`:
+`/img/*` se guarda un día en el navegador (ver `astro.config.mjs`), así que
+con el mismo nombre algunos seguirían viendo el anterior. VBR de dos pasadas
+con un promedio fijo y no CRF: las tomas aéreas tienen mucho detalle y a
+CRF 40 el de escritorio pesaba 9 MB.
 
 ```bash
-V=Video_hero.mp4; N=15
+VD=Elexa_Hero_Desktop.mp4; VM=Elexa_Hero_Mobile.mp4; N=15
 ROT="[0:v]split[a][b];[a]trim=start_frame=$N,setpts=PTS-STARTPTS[x];[b]trim=end_frame=$N,setpts=PTS-STARTPTS[y];[x][y]concat=n=2:v=1:a=0"
 VP9="-an -c:v libvpx-vp9 -pix_fmt yuv420p -row-mt 1 -deadline good -cpu-used 2 -g 150"
 D="$VP9 -b:v 1100k -maxrate 2200k -bufsize 4400k -tile-columns 2 -passlogfile d"   # escritorio
-M="$VP9 -b:v 450k -maxrate 900k -bufsize 1800k -tile-columns 0 -passlogfile m"     # teléfonos
-CORTE="crop=516:1080:(in_w-516)/2:0"
+M="$VP9 -b:v 500k -maxrate 1000k -bufsize 2000k -tile-columns 0 -passlogfile m"    # teléfonos
+ESCALA="scale=608:1080:flags=lanczos"
 
-ffmpeg -y -i $V -filter_complex "$ROT[v]" -map "[v]" $D -pass 1 -f webm NUL
-ffmpeg -y -i $V -filter_complex "$ROT[v]" -map "[v]" $D -pass 2 Elexa_hero.webm
-ffmpeg -y -i $V -filter_complex "$ROT,$CORTE[v]" -map "[v]" $M -pass 1 -f webm NUL
-ffmpeg -y -i $V -filter_complex "$ROT,$CORTE[v]" -map "[v]" $M -pass 2 Elexa_hero-movil.webm
+# -an (en $VP9) y -map "[v]" dejan afuera el sonido del original.
+ffmpeg -y -i $VD -filter_complex "$ROT[v]" -map "[v]" $D -pass 1 -f null -
+ffmpeg -y -i $VD -filter_complex "$ROT[v]" -map "[v]" $D -pass 2 Elexa_Hero_Desktop.webm
+ffmpeg -y -i $VM -filter_complex "$ROT,$ESCALA[v]" -map "[v]" $M -pass 1 -f null -
+ffmpeg -y -i $VM -filter_complex "$ROT,$ESCALA[v]" -map "[v]" $M -pass 2 Elexa_Hero_Mobile.webm
 
-# Póster: el cuadro N del original. Con mozjpeg (sharp, que ya está en el
-# proyecto) pesa la mitad que con el JPEG de ffmpeg a la misma calidad.
-ffmpeg -y -i $V -vf "select=eq(n\,$N)" -frames:v 1 poster.png
-node -e "require('sharp')('poster.png').jpeg({quality:60,mozjpeg:true}).toFile('Elexa_hero-poster.jpg')"
+# Pósters: el cuadro N de cada original. Con mozjpeg (sharp, que ya está en
+# el proyecto) pesan la mitad que con el JPEG de ffmpeg a la misma calidad.
+ffmpeg -y -i $VD -vf "select=eq(n\,$N)" -frames:v 1 pd.png
+ffmpeg -y -i $VM -vf "select=eq(n\,$N),$ESCALA" -frames:v 1 pm.png
+node -e "const s=require('sharp'),o={quality:60,mozjpeg:true};
+s('pd.png').jpeg(o).toFile('Elexa_Hero_Desktop-poster.jpg');
+s('pm.png').jpeg(o).toFile('Elexa_Hero_Mobile-poster.jpg')"
 ```
 
-(`NUL` es para Windows; en macOS/Linux, `/dev/null`.) En el corte de
-teléfonos, los rótulos que el video pone a la izquierda del centro (por
-ejemplo «Proyecto Florentino», entre el segundo 2 y el 4) quedan cortados.
-Ahí caen detrás del título, así que no vale la pena correr el recorte.
+## Video de «Lo que hacemos»
+
+El Short «¿Qué hacemos en Elexa?» (al lado de «Lo que hacemos» en la portada
+y en las preguntas frecuentes de /karanis) no se incrusta desde YouTube: se
+sirve desde `public/img/video-elexa/` para que corra en bucle sin la barra
+del título ni el botón de reproducir encima, con un botón propio de sonido
+(`src/components/VideoElexa.astro`; la ruta y el título, en `VIDEO_ELEXA` de
+`src/data/site.ts`). Son tres archivos, a 720 × 1280 (el recuadro mide como
+mucho 413 × 734):
+
+- `que-hacemos-en-elexa.webm`: VP9 + Opus, el que usan casi todos.
+- `que-hacemos-en-elexa.mp4`: H.264 + AAC, sólo para iPhone/iPad con iOS
+  anterior a 17.4, que no leen WebM. A diferencia del hero, acá el video es el
+  contenido y no alcanza con el póster.
+- `que-hacemos-en-elexa-poster.webp`: el primer cuadro, lo que se ve mientras
+  carga. No es la miniatura de YouTube («QUÉ HACEMOS EN ELEXA»), que no
+  aparece en el video: así el paso del póster al video no se nota.
+
+Para cambiarlo, bajar el Short con [yt-dlp](https://github.com/yt-dlp/yt-dlp)
+(o pedirle el archivo a edición), generar los tres con ffmpeg y, si cambia
+el nombre, actualizar `VIDEO_ELEXA` (`/img/*` se guarda un día en el
+navegador, así que conviene un nombre nuevo).
+
+```bash
+yt-dlp -f "bv*+ba/b" --merge-output-format mp4 -o short.mp4 "https://www.youtube.com/shorts/q_zfAW0HH6k"
+# Intermedio a 720 × 1280, para decodificar el original (AV1 en 4K) una sola vez.
+ffmpeg -y -i short.mp4 -vf "scale=720:1280:flags=lanczos" -c:v libx264 -preset veryfast -crf 6 -pix_fmt yuv420p -c:a copy mid.mkv
+
+VP9="-c:v libvpx-vp9 -pix_fmt yuv420p -row-mt 1 -deadline good -cpu-used 2 -g 150 -b:v 600k -maxrate 1200k -bufsize 2400k -tile-columns 1 -passlogfile s"
+ffmpeg -y -i mid.mkv $VP9 -an -pass 1 -f null -
+ffmpeg -y -i mid.mkv $VP9 -pass 2 -c:a libopus -b:a 96k que-hacemos-en-elexa.webm
+ffmpeg -y -i mid.mkv -c:v libx264 -preset slow -crf 25 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart que-hacemos-en-elexa.mp4
+
+ffmpeg -y -i mid.mkv -vf "select=eq(n\,0)" -frames:v 1 poster.png
+node -e "require('sharp')('poster.png').webp({quality:70}).toFile('que-hacemos-en-elexa-poster.webp')"
+```
 
 ## Equipo
 

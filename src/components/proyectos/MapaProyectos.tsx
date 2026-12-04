@@ -49,6 +49,7 @@ import type { ProyectoAnterior } from '../../lib/anteriores';
 import type { Marca } from '../../data/marcas';
 import { distancia } from '../../lib/coordenadas';
 import { crearMapa, type Mapa } from '../../lib/mapa';
+import { nombreParaPixel } from '../../lib/pixel';
 import './mapa.css';
 
 type Props = { proyectos: ProyectoAnterior[] };
@@ -63,6 +64,8 @@ const INCLINACION = 50;
    se centra en lo que queda a la derecha. En el teléfono la ficha tapa la
    parte de abajo: se centra en lo que queda arriba. */
 const PANEL_ENCIMA = '(min-width: 1024px)';
+/* Lo que tapa la barra fija arriba de la pantalla (21 + 80 en escritorio). */
+const BARRA = 101;
 const FICHA_ABAJO = '(max-width: 767px)';
 /* La ficha del teléfono se sale 17 por debajo del mapa (ver mapa.css). */
 const FICHA_AFUERA = 17;
@@ -72,6 +75,17 @@ const FICHA_AFUERA = 17;
    alejarían el mapa hasta encimar todos los pines de la ciudad; se llega a
    ellos alejando, buscándolos o con «Ver proyecto». */
 const RADIO_INICIAL = 15000;
+
+/* El recorrido automático pasa al proyecto siguiente cada tanto (el vuelo
+   del mapa dura un segundo o dos de este tiempo). */
+const PASO = 6000;
+
+/* Los filtros: «Todos», una por categoría de la hoja y «Abiertos». */
+const TODOS = '';
+const ABIERTOS = 'abiertos';
+const categoria = (c: string) => `categoria:${c}`;
+const pasaFiltro = (p: ProyectoAnterior, filtro: string) =>
+  filtro === TODOS || (filtro === ABIERTOS ? p.abierto : categoria(p.categoria) === filtro);
 
 const mediana = (valores: number[]) => [...valores].sort((a, b) => a - b)[Math.floor(valores.length / 2)];
 
@@ -86,9 +100,11 @@ const normalizar = (texto: string) =>
    cambia. */
 function htmlPin(proyecto: ProyectoAnterior, elegido: boolean): string {
   const marca = proyecto.marca;
+  /* Para encontrar el pin desde su tarjeta (ver `resaltarPin`). */
+  const id = `data-pin="${escapar(proyecto.id)}"`;
   if (marca && elegido) {
     return `
-      <span class="pin pin--elegido pin--marca">
+      <span class="pin pin--elegido pin--marca" ${id}>
         <img class="pin__marca" src="${escapar(marca.pin)}" alt="" width="85" height="111">
         <img class="pin__punto" src="/img/mapa/punto.svg" alt="" width="40" height="40">
         <span class="pin__etiqueta">${escapar(proyecto.nombre)}</span>
@@ -96,13 +112,13 @@ function htmlPin(proyecto: ProyectoAnterior, elegido: boolean): string {
   }
   if (marca) {
     return `
-      <span class="pin pin--chico pin--marca">
+      <span class="pin pin--chico pin--marca" ${id}>
         <img class="pin__marca" src="${escapar(marca.pin)}" alt="" width="64" height="83">
       </span>`;
   }
   if (elegido) {
     return `
-      <span class="pin pin--elegido">
+      <span class="pin pin--elegido" ${id}>
         <img class="pin__cuerpo" src="/img/mapa/pin-grande.svg" alt="" width="117" height="143">
         <img class="pin__logo" src="/img/mapa/pin-grande-simbolo.svg" alt="" width="44" height="33">
         <img class="pin__punto" src="/img/mapa/punto.svg" alt="" width="40" height="40">
@@ -110,7 +126,7 @@ function htmlPin(proyecto: ProyectoAnterior, elegido: boolean): string {
       </span>`;
   }
   return `
-    <span class="pin pin--chico">
+    <span class="pin pin--chico" ${id}>
       <img class="pin__circulo" src="/img/mapa/pin-circulo.svg" alt="" width="64" height="64">
       <img class="pin__punta" src="/img/mapa/pin-punta.svg" alt="" width="40" height="26">
       <img class="pin__relleno" src="/img/mapa/pin-relleno.svg" alt="" width="58" height="58">
@@ -219,6 +235,23 @@ function Portada({
       />
       {proyecto.marca && <img className="mapa__sello" src={proyecto.marca.sello} alt="" width="56" height="56" />}
       {proyecto.abierto && <span className="mapa__abierto display">Proyecto abierto</span>}
+      {/* Si está abierto, lleva a su página (la de su «Ver proyecto» en
+          «Proyectos abiertos»), con el mismo evento del píxel. */}
+      {proyecto.enlace && (
+        <a
+          className="btn mapa__invertir"
+          href={proyecto.enlace}
+          {...(/^https?:\/\//.test(proyecto.enlace) ? { target: '_blank', rel: 'noopener' } : {})}
+          data-pixel="ViewContent"
+          data-pixel-nombre={nombreParaPixel(proyecto.nombre)}
+          data-pixel-categoria="proyectos"
+        >
+          Quiero invertir aquí
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+      )}
       {(anterior || siguiente) && (
         <>
           <FlechaProyecto sentido="atras" destino={anterior} alElegir={alElegir} />
@@ -472,10 +505,19 @@ export default function MapaProyectos({ proyectos }: Props) {
   /* Arranca en un proyecto abierto, como el diseño; si no hay, en el primero. */
   const [elegidoId, setElegidoId] = useState((proyectos.find((p) => p.abierto) ?? proyectos[0])?.id ?? '');
   const [busqueda, setBusqueda] = useState('');
+  const [filtro, setFiltro] = useState(TODOS);
   const [listo, setListo] = useState(false);
   /* Sólo cuenta en el teléfono: la × cierra la ficha flotante. */
   const [fichaAbierta, setFichaAbierta] = useState(true);
 
+  /* El recorrido automático: encendido de entrada (salvo con «reducir
+     movimiento»), corre sólo con el mapa a la vista y se queda quieto
+     mientras el mouse está sobre la ficha, los filtros o las tarjetas. */
+  const [recorrido, setRecorrido] = useState(true);
+  const [aLaVista, setALaVista] = useState(false);
+  const [retenido, setRetenido] = useState(false);
+
+  const zona = useRef<HTMLDivElement>(null);
   const seccion = useRef<HTMLDivElement>(null);
   const lienzo = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
@@ -486,11 +528,32 @@ export default function MapaProyectos({ proyectos }: Props) {
      reabrirla hay que centrar contando lo que va a tapar. */
   const altoFicha = useRef(0);
 
+  /* Las categorías van sólo si hay más de una (con una sola, «Todos» y la
+     categoría serían lo mismo); «Abiertos», si hay alguno. */
+  const filtros = useMemo(() => {
+    const cuenta = new Map<string, number>();
+    for (const p of proyectos) if (p.categoria) cuenta.set(p.categoria, (cuenta.get(p.categoria) ?? 0) + 1);
+    const lista = [{ id: TODOS, texto: 'Todos', cantidad: proyectos.length }];
+    if (cuenta.size > 1) {
+      for (const [c, n] of [...cuenta].sort((a, b) => b[1] - a[1])) lista.push({ id: categoria(c), texto: c, cantidad: n });
+    }
+    const abiertos = proyectos.filter((p) => p.abierto).length;
+    if (abiertos) lista.push({ id: ABIERTOS, texto: 'Abiertos', cantidad: abiertos });
+    return lista;
+  }, [proyectos]);
+
   const visibles = useMemo(() => {
     const q = normalizar(busqueda.trim());
-    if (!q) return proyectos;
-    return proyectos.filter((p) => normalizar(`${p.nombre} ${p.direccion} ${p.categoria}`).includes(q));
-  }, [busqueda, proyectos]);
+    return proyectos.filter(
+      (p) => pasaFiltro(p, filtro) && (!q || normalizar(`${p.nombre} ${p.direccion} ${p.categoria}`).includes(q)),
+    );
+  }, [busqueda, filtro, proyectos]);
+
+  /* El centro de la vista inicial: la mediana de todos (Cali). */
+  const centro = useMemo(
+    () => ({ latitud: mediana(proyectos.map((p) => p.latitud)), longitud: mediana(proyectos.map((p) => p.longitud)) }),
+    [proyectos],
+  );
 
   const elegido = visibles.find((p) => p.id === elegidoId) ?? visibles[0] ?? null;
 
@@ -532,13 +595,27 @@ export default function MapaProyectos({ proyectos }: Props) {
     m.centrar(p, Math.max(m.zoom(), ZOOM), { izquierda: ancho, abajo: alto, arriba: 0, derecha: 0 }, animar);
   };
 
+  /* Encuadra los de la lista que quedan en Cali (a menos de RADIO_INICIAL
+     del centro); con uno solo o ninguno, centra el primero. Al arrancar con
+     todos y al cambiar de filtro con los que pasan. */
+  const encuadrar = (lista: ProyectoAnterior[]) => {
+    const m = mapa.current;
+    if (!m || !lista.length) return;
+    const cerca = lista.filter((p) => distancia(centro, p) <= RADIO_INICIAL);
+    if (cerca.length > 1) {
+      const { ancho, alto } = tapado();
+      m.encuadrar(cerca, { izquierda: ancho ? ancho + 38 : 40, arriba: 140, derecha: 60, abajo: alto + 120 }, ZOOM);
+    } else {
+      centrar(cerca[0] ?? lista[0], false);
+    }
+  };
+
   /* Crea el mapa una sola vez. */
   useEffect(() => {
     let cancelado = false;
     const contenedor = lienzo.current;
     if (!contenedor || !proyectos.length) return;
 
-    const centro = { latitud: mediana(proyectos.map((p) => p.latitud)), longitud: mediana(proyectos.map((p) => p.longitud)) };
     crearMapa(contenedor, {
       centro,
       zoom: 12,
@@ -554,13 +631,7 @@ export default function MapaProyectos({ proyectos }: Props) {
          Cali hay varios a pocas cuadras y a tamaño completo se tapan. */
       m.alCambiarZoom((zoom) => contenedor.classList.toggle('mapa__lienzo--lejos', zoom < ZOOM - 1));
 
-      const cerca = proyectos.filter((p) => distancia(centro, p) <= RADIO_INICIAL);
-      if (cerca.length > 1) {
-        const { ancho, alto } = tapado();
-        m.encuadrar(cerca, { izquierda: ancho ? ancho + 38 : 40, arriba: 140, derecha: 60, abajo: alto + 120 }, ZOOM);
-      } else {
-        centrar(proyectos[0], false);
-      }
+      encuadrar(proyectos);
       contenedor.classList.toggle('mapa__lienzo--lejos', m.zoom() < ZOOM - 1);
       setListo(true);
     });
@@ -603,21 +674,166 @@ export default function MapaProyectos({ proyectos }: Props) {
     }
   }, [listo, visibles, elegido?.id]);
 
+  /* `desplazar` (al elegir desde una tarjeta) sube la página hasta el mapa,
+     pero sólo si se ve menos de la mitad (descontando la barra fija): en una
+     pantalla alta, con el mapa a la vista, el proyecto cambia sin saltar y se
+     puede seguir recorriendo las tarjetas. */
   const elegir = (p: ProyectoAnterior, desplazar: boolean) => {
     setElegidoId(p.id);
     setFichaAbierta(true);
     centrar(p, true, true);
-    if (desplazar) seccion.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const el = seccion.current;
+    if (!desplazar || !el) return;
+    const caja = el.getBoundingClientRect();
+    const visible = Math.min(caja.bottom, window.innerHeight) - Math.max(caja.top, BARRA);
+    if (visible < caja.height / 2) {
+      el.scrollIntoView({ behavior: sinAnimacion() ? 'auto' : 'smooth', block: 'start' });
+    }
   };
 
+  /* Al pasar el mouse por una tarjeta (o con el foco en su botón), su pin
+     crece y da un salto en el mapa (mapa.css). */
+  const resaltarPin = (id: string, si: boolean) => {
+    lienzo.current
+      ?.querySelector(`[data-pin="${CSS.escape(id)}"]`)
+      ?.closest('.pin-mapa')
+      ?.classList.toggle('pin-mapa--resaltado', si);
+  };
+
+  /* Al cambiar de filtro el mapa encuadra los que pasan. Al arrancar no: eso
+     lo hace el efecto que crea el mapa. */
+  const primerFiltro = useRef(true);
+  useEffect(() => {
+    if (primerFiltro.current) {
+      primerFiltro.current = false;
+      return;
+    }
+    encuadrar(visibles);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filtro]);
+
+  /* ---------- Recorrido automático ----------
+     Pasa por los proyectos que se ven (filtro y búsqueda incluidos), en el
+     orden de las tarjetas, sin mover la página. Cualquier cosa que haga la
+     persona en la sección lo apaga (un clic, una tecla, arrastrar el mapa o
+     la fila, acercar con Ctrl + rueda o con dos dedos); el botón lo vuelve a
+     encender. Con «reducir movimiento» arranca apagado. */
+  const corriendo = recorrido && listo && aLaVista && !retenido && visibles.length > 1;
+
+  const avanzar = () => {
+    if (visibles.length < 2) return;
+    const i = elegido ? visibles.indexOf(elegido) : -1;
+    elegir(visibles[(i + 1) % visibles.length], false);
+  };
+
+  useEffect(() => {
+    if (sinAnimacion()) setRecorrido(false);
+  }, []);
+
+  useEffect(() => {
+    const el = seccion.current;
+    if (!el) return;
+    const observador = new IntersectionObserver(([e]) => setALaVista(e.isIntersecting), { threshold: 0.35 });
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!corriendo) return;
+    const espera = window.setTimeout(avanzar, PASO);
+    return () => window.clearTimeout(espera);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [corriendo, elegido?.id, visibles]);
+
+  useEffect(() => {
+    const el = zona.current;
+    if (!el || !recorrido) return;
+    const parar = (e: Event) => {
+      if (e.target instanceof Element && e.target.closest('.mapa__recorrido')) return;
+      setRecorrido(false);
+    };
+    const conMouse = (e: PointerEvent) => e.pointerType === 'mouse' && parar(e);
+    const conZoom = (e: WheelEvent) => e.ctrlKey && parar(e);
+    /* Con un dedo el mapa no se mueve (desplaza la página); sí la fila. */
+    const conDedos = (e: TouchEvent) => {
+      if (e.touches.length > 1 || (e.target instanceof Element && e.target.closest('.mapa__tarjetas'))) parar(e);
+    };
+    const pasivo = { capture: true, passive: true };
+    el.addEventListener('click', parar, true);
+    el.addEventListener('keydown', parar, true);
+    el.addEventListener('pointerdown', conMouse, true);
+    el.addEventListener('wheel', conZoom, pasivo);
+    el.addEventListener('touchstart', conDedos, pasivo);
+    return () => {
+      el.removeEventListener('click', parar, true);
+      el.removeEventListener('keydown', parar, true);
+      el.removeEventListener('pointerdown', conMouse, true);
+      el.removeEventListener('wheel', conZoom, pasivo);
+      el.removeEventListener('touchstart', conDedos, pasivo);
+    };
+  }, [recorrido]);
+
+  /* Quieto mientras el mouse está sobre la ficha o las tarjetas, para leer
+     sin que cambie. */
+  const retener = (e: { pointerType: string }) => e.pointerType === 'mouse' && setRetenido(true);
+  const soltar = () => setRetenido(false);
+
   return (
-    <div className="mapa-zona">
+    <div className="mapa-zona" ref={zona}>
       {/* «Ver proyecto» sube hasta acá: al mapa, que en el teléfono queda 31
           más abajo que .mapa-zona (el título va en otra fila de la grilla). */}
       <div className="mapa" ref={seccion}>
+        {/* Filtros y recorrido: sobre el mapa, a la derecha del panel; en el
+            teléfono, en una fila encima del mapa. */}
+        <div className="mapa__controles">
+          {filtros.length > 1 && (
+            <div className="mapa__filtros" role="group" aria-label="Filtrar proyectos">
+              {filtros.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className="mapa__filtro"
+                  aria-pressed={filtro === f.id}
+                  onClick={() => setFiltro(f.id)}
+                >
+                  {f.texto}
+                  <span className="mapa__filtro-cantidad">{f.cantidad}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {proyectos.length > 1 && (
+            <button
+              type="button"
+              className="mapa__recorrido"
+              onClick={() => {
+                if (recorrido) return setRecorrido(false);
+                setRecorrido(true);
+                avanzar();
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {recorrido ? <path d="M7 5h3v14H7zM14 5h3v14h-3z" /> : <path d="M8 5v14l11-7z" />}
+              </svg>
+              {recorrido ? 'Pausar recorrido' : 'Ver recorrido'}
+              {/* Cuánto falta para el siguiente: vuelve a empezar con cada uno. */}
+              {corriendo && (
+                <span className="mapa__recorrido-barra" key={elegido?.id} style={{ animationDuration: `${PASO}ms` }} />
+              )}
+            </button>
+          )}
+        </div>
+
         <div className="mapa__lienzo" ref={lienzo} role="region" aria-label="Mapa de proyectos anteriores en Cali" />
 
-        <aside className={fichaAbierta ? 'mapa__panel' : 'mapa__panel mapa__panel--cerrado'} ref={panel} aria-live="polite">
+        {/* Mientras corre el recorrido no se anuncia cada cambio de ficha. */}
+        <aside
+          className={fichaAbierta ? 'mapa__panel' : 'mapa__panel mapa__panel--cerrado'}
+          ref={panel}
+          aria-live={corriendo ? 'off' : 'polite'}
+          onPointerEnter={retener}
+          onPointerLeave={soltar}
+        >
           <form
             className="mapa__buscador"
             role="search"
@@ -682,7 +898,7 @@ export default function MapaProyectos({ proyectos }: Props) {
         </aside>
       </div>
 
-      <div className="mapa__carrusel">
+      <div className="mapa__carrusel" onPointerEnter={retener} onPointerLeave={soltar}>
         <ul
           ref={pista}
           id={pistaId}
@@ -696,12 +912,21 @@ export default function MapaProyectos({ proyectos }: Props) {
               .map(([, valor]) => valor)
               .join(' · ') || p.categoria;
             return (
+              /* Toda la tarjeta elige el proyecto, no sólo «Ver proyecto»: el
+                 clic del botón (también con Enter o espacio) sube hasta acá.
+                 Después de arrastrar la fila no hay clic (ver usePista). */
               <li
                 key={p.id}
                 className={['anterior', p.id === elegido?.id && 'anterior--elegido', p.marca && 'anterior--marca']
                   .filter(Boolean)
                   .join(' ')}
                 style={estiloMarca(p.marca)}
+                data-cursor="ver"
+                onClick={() => elegir(p, true)}
+                onPointerEnter={(e) => e.pointerType === 'mouse' && resaltarPin(p.id, true)}
+                onPointerLeave={() => resaltarPin(p.id, false)}
+                onFocus={() => resaltarPin(p.id, true)}
+                onBlur={() => resaltarPin(p.id, false)}
               >
                 <div className="anterior__marco">
                   <Foto className="anterior__foto" foto={p.foto} sizes="266px" />
@@ -713,12 +938,7 @@ export default function MapaProyectos({ proyectos }: Props) {
                   {p.direccion && <p className="anterior__direccion">{p.direccion}</p>}
                   {resumen && <p className="anterior__datos">{resumen}</p>}
                 </div>
-                <button
-                  type="button"
-                  className="btn btn--primario anterior__boton"
-                  aria-pressed={p.id === elegido?.id}
-                  onClick={() => elegir(p, true)}
-                >
+                <button type="button" className="btn btn--primario anterior__boton" aria-pressed={p.id === elegido?.id}>
                   Ver proyecto<span className="sr-only"> {p.nombre} en el mapa</span>
                 </button>
               </li>

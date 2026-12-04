@@ -7,13 +7,16 @@
    se abre otro, también en diagonal, donde van «Ver proyectos abiertos» y
    «¿Cómo funciona?».
 
-   Su relleno es el video de la marca (public/img/hero/Elexa_hero.*), en
-   bucle, sin sonido y recortado en cover. Hay dos cortes: el completo
-   (1920 × 1080) y uno vertical del centro para teléfonos (516 × 1080, la
-   proporción de la forma móvil), los dos en WebM. Mientras carga, si la
-   persona pidió menos movimiento en su sistema o si el navegador no lee WebM
-   (iPhone/iPad con iOS anterior a 17.4), se ve el primer cuadro
-   (`-poster.jpg`). Cómo regenerarlos si cambia el video: ver el README.
+   Su relleno es el video de la marca (public/img/hero/Elexa_Hero_*), en
+   bucle, sin sonido y recortado en cover. Hay dos montajes: el horizontal
+   (`_Desktop`, 1920 × 1080) y uno vertical para teléfonos (`_Mobile`,
+   608 × 1080), los dos en WebM. Mientras carga, si la persona pidió menos
+   movimiento en su sistema o si el navegador no lee WebM (iPhone/iPad con
+   iOS anterior a 17.4), se ve el primer cuadro del que toque
+   (`-poster.jpg`). Va en un <picture> debajo del video y no en `poster`,
+   que no deja elegir imagen por tamaño de pantalla: el video no pinta nada
+   hasta tener su primer cuadro, que es el mismo de la foto. Cómo
+   regenerarlos si cambia el video: ver el README.
 
    La forma (el trazado y cómo se estira) está en src/lib/forma-hero.ts,
    que la comparte con el hero de Karanis. */
@@ -24,30 +27,31 @@ import { FORMA_HERO, FORMA_HERO_MOVIL } from '../lib/forma-hero';
 <section class="hero" id="inicio">
   <div class="hero__panel" style={`--forma: ${FORMA_HERO}; --forma-movil: ${FORMA_HERO_MOVIL}`}>
     <div class="hero__fondo" aria-hidden="true">
-      <video
-        class="hero__video"
-        muted
-        loop
-        playsinline
-        preload="none"
-        poster="/img/hero/Elexa_hero-poster.jpg"
-        width="1920"
-        height="1080"
-      >
-        <source src="/img/hero/Elexa_hero-movil.webm" type="video/webm" media="(max-width: 767px)" />
-        <source src="/img/hero/Elexa_hero.webm" type="video/webm" />
+      <picture>
+        <source
+          srcset="/img/hero/Elexa_Hero_Mobile-poster.jpg"
+          media="(max-width: 767px)"
+          width="608"
+          height="1080"
+        />
+        <img
+          class="hero__poster"
+          src="/img/hero/Elexa_Hero_Desktop-poster.jpg"
+          alt=""
+          width="1920"
+          height="1080"
+          fetchpriority="high"
+        />
+      </picture>
+      <video class="hero__video" muted loop playsinline preload="none" width="1920" height="1080">
+        <source src="/img/hero/Elexa_Hero_Mobile.webm" type="video/webm" media="(max-width: 767px)" />
+        <source src="/img/hero/Elexa_Hero_Desktop.webm" type="video/webm" />
       </video>
     </div>
 
     <Navbar />
 
-    <div class="hero__texto">
-      <h1 class="hero__titulo display t-banner">Lo tradicional te da un activo. Lo colectivo, varias rentas.</h1>
-      <p class="hero__bajada display">
-        Estructuramos proyectos inmobiliarios colectivos en Cali desde el 2018.<br />
-        Usted invierte; nosotros originamos, desarrollamos y operamos.
-      </p>
-    </div>
+    <h1 class="hero__titulo display t-banner">Lo tradicional te da un activo. Lo colectivo, varias rentas.</h1>
   </div>
 
   <div class="hero__acciones">
@@ -114,7 +118,10 @@ import { FORMA_HERO, FORMA_HERO_MOVIL } from '../lib/forma-hero';
     clip-path: var(--forma-movil);
   }
 
+  .hero__poster,
   .hero__video {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -130,10 +137,6 @@ import { FORMA_HERO, FORMA_HERO_MOVIL } from '../lib/forma-hero';
     background: rgba(15, 19, 22, 0.4);
   }
 
-  .hero__texto {
-    display: contents;
-  }
-
   .hero__titulo {
     position: absolute;
     top: 94px;
@@ -142,24 +145,6 @@ import { FORMA_HERO, FORMA_HERO_MOVIL } from '../lib/forma-hero';
     line-height: 48px;
     text-align: center;
     text-shadow: 0 0 20px rgba(31, 38, 43, 0.6);
-  }
-
-  /* Elexa/Mobile/Content/Body bold, alineado a la derecha. Termina en
-     y = 595 (arranca en 515 con sus cuatro renglones): se ancla abajo para
-     que, si ocupa más, crezca hacia arriba y no se salga del negro. */
-  .hero__bajada {
-    position: absolute;
-    bottom: 172px;
-    right: 22px;
-    width: min(322px, 100% - 44px);
-    font-family: var(--font-body);
-    font-weight: 700;
-    font-variation-settings: normal;
-    letter-spacing: 0;
-    font-size: 16px;
-    line-height: 20px;
-    text-align: right;
-    text-shadow: 0 0 16px rgba(0, 0, 0, 0.25);
   }
 
   .hero__acciones {
@@ -191,16 +176,6 @@ import { FORMA_HERO, FORMA_HERO_MOVIL } from '../lib/forma-hero';
     .hero__titulo {
       line-height: 64px;
     }
-
-    .hero__bajada {
-      width: min(488px, 100% - 44px);
-      font-family: var(--font-display);
-      font-weight: 900;
-      font-variation-settings: 'opsz' 14;
-      letter-spacing: -0.02em;
-      font-size: 24px;
-      line-height: 30px;
-    }
   }
 
   /* ---------- Escritorio: la composición del frame ---------- */
@@ -225,15 +200,6 @@ import { FORMA_HERO, FORMA_HERO_MOVIL } from '../lib/forma-hero';
       left: 102px;
       max-width: min(1196px, 100% - 204px);
       line-height: 82px;
-      text-align: left;
-    }
-
-    .hero__bajada {
-      top: 792.5px;
-      right: auto;
-      bottom: auto;
-      left: 98px;
-      width: 488px;
       text-align: left;
     }
 

@@ -1,7 +1,8 @@
 ---
 /* «Proyectos anteriores» — panel gris «Vector 1» (59:2654, 1397 × 1220) con
    una pestaña elevada en el centro, el título «Frame 78» (59:2655) y el mapa
-   con su panel y las tarjetas (isla MapaProyectos.tsx).
+   con su panel y las tarjetas (isla MapaProyectos.tsx). Va en /proyectos y
+   en la portada, después de «Proyectos abiertos».
 
    Los proyectos salen de la hoja «Propiedades Elexa», sincronizada a la
    tabla `propiedades_elexa` de Supabase (ver src/lib/anteriores.ts). Sin
@@ -22,13 +23,15 @@
    baja, y envuelve sólo el título y el mapa: las tarjetas van debajo, sobre
    el blanco (ver la grilla en mapa.css).
 
-   `abiertos` son los nombres de los proyectos abiertos de la página: el que
-   se llame igual en la hoja lleva la etiqueta «Proyecto abierto». */
+   `abiertos` son los proyectos abiertos de la página: el que se llame igual
+   en la hoja lleva la etiqueta «Proyecto abierto» y, en la ficha del mapa,
+   «Quiero invertir aquí» con el enlace de ese proyecto. */
 import MapaProyectos from './MapaProyectos';
 import { getProyectosAnteriores } from '../../lib/anteriores';
+import type { Proyecto } from '../../lib/proyectos';
 
 interface Props {
-  abiertos?: string[];
+  abiertos?: Pick<Proyecto, 'nombre' | 'enlace'>[];
 }
 
 const { abiertos = [] } = Astro.props;
@@ -37,7 +40,7 @@ const proyectos = await getProyectosAnteriores(abiertos);
 
 {
   proyectos.length > 0 && (
-    <section class="anteriores" aria-labelledby="anteriores-titulo">
+    <section class="anteriores" id="anteriores" aria-labelledby="anteriores-titulo">
       <img class="anteriores__fondo" src="/img/mapa/pestana-anteriores.svg" alt="" width="1008" height="72" />
       <img class="anteriores__fondo-movil" src="/img/mapa/fondo-anteriores-movil.svg" alt="" width="366" height="1048" />
 

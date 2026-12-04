@@ -15,12 +15,18 @@
    piezas, y las tarjetas una debajo de otra sea cuál sea la variante (ver
    proyectos.css); «Ver más proyectos» ocupa todo el ancho.
 
-   Si no hay ninguno publicado (o Supabase no responde), la sección no sale. */
+   Si no hay ninguno publicado (o Supabase no responde), la sección no sale.
+   La portada ya los consulta para el mapa de «Proyectos anteriores» y se
+   los pasa en `proyectos`, para no pedirle la tabla dos veces a Supabase. */
 import CarruselProyectos from './CarruselProyectos';
-import { getProyectosAbiertos } from '../lib/proyectos';
+import { getProyectosAbiertos, type Proyecto } from '../lib/proyectos';
 import { PROYECTOS_URL } from '../data/site';
 
-const proyectos = await getProyectosAbiertos();
+interface Props {
+  proyectos?: Proyecto[];
+}
+
+const proyectos = Astro.props.proyectos ?? (await getProyectosAbiertos());
 ---
 
 {

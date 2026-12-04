@@ -17,9 +17,10 @@
    cambian (dirección, coordenadas, cifras) están en src/data/karanis.ts.
 
    «Separa tu cupo» abre la pasarela de pago (CUPO_URL); «Conoce más», el
-   WhatsApp de Luis con el mensaje ya escrito; «Quiero participar», «Agenda
-   tu cita» y las preguntas, el Calendly de Luis, como la sala del
-   lanzamiento. Sale en el build: no lee la base de datos. */
+   WhatsApp de Luis con el mensaje ya escrito; los «Agenda tu cita» (pasos,
+   «10 minutos con Luis» y preguntas), el WhatsApp de Luis con el mensaje de
+   agendar (AGENDA_URL); «Quiero participar», el Calendly de Luis, como la
+   sala del lanzamiento. Sale en el build: no lee la base de datos. */
 import Base from '../layouts/Base.astro';
 import HeroKaranis from '../components/karanis/HeroKaranis.astro';
 import Ubicacion from '../components/karanis/Ubicacion.astro';
@@ -31,7 +32,6 @@ import Pasos from '../components/participar/Pasos.astro';
 import DiezMinutos from '../components/participar/DiezMinutos.astro';
 import Faq from '../components/Faq.astro';
 import { preguntasKaranis } from '../lib/faq';
-import { CITA_LUIS_URL } from '../data/site';
 ---
 
 <Base
@@ -51,5 +51,5 @@ import { CITA_LUIS_URL } from '../data/site';
   <Fachada />
   <Pasos separacion={192} separacionMovil={64} />
   <DiezMinutos separacion={235} />
-  <Faq preguntas={preguntasKaranis} agenda={CITA_LUIS_URL} separacion={20} video />
+  <Faq preguntas={preguntasKaranis} separacion={20} video />
 </Base>
