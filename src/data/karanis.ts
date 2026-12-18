@@ -47,6 +47,73 @@ export const cifrasKaranis = [
   { antes: 'Ya firmadas', cifra: '3 marcas', texto: 'Dollarcity, D1 y Fitness24Seven' },
 ];
 
+/* «Locales disponibles»: los locales del plano (LocalesKaranis.astro), en
+   sus dos niveles. Son locales independientes, cada uno con su área y su
+   estado: siete en el primer piso, a la calle, y siete en el mezzanine. Las
+   áreas son las de los planos arquitectónicos («Planta primer piso» y
+   «Planta arquitectónica mezzanines»), en m².
+
+   Los planos usan los mismos números en los dos niveles, así que el nombre
+   siempre va con su nivel («Local 1 del mezzanine»). Los dos locales
+   pequeños de la Carrera 53 se llaman en los planos «Local tipo 2»: acá van
+   como 6 y 7, en los dos niveles, para no confundirlos con el 2.
+
+   `estado`: 'disponible' o 'arrendado'. Uno arrendado se pinta en blanco,
+   como Dollarcity y D1, y su ficha no lleva el botón de WhatsApp.
+
+   La forma de cada local en el dibujo está en el componente (GEOMETRIA), por
+   el número: si cambia el plano, se cambia allá. */
+export type EstadoLocal = 'disponible' | 'arrendado';
+export type NivelLocal = 'primer' | 'mezzanine';
+
+export interface LocalKaranis {
+  numero: string;
+  area: number;
+  estado: EstadoLocal;
+  /** Sobre qué calle tiene la vitrina: sólo los del primer piso. */
+  frente?: string;
+  frenteCorto?: string;
+}
+
+const CARRERA = { frente: 'Sobre la Carrera 53', frenteCorto: 'Carrera 53' };
+const CALLE = { frente: 'Sobre la Calle 14', frenteCorto: 'Calle 14' };
+
+export const localesKaranis: Record<NivelLocal, LocalKaranis[]> = {
+  primer: [
+    {
+      numero: '1',
+      area: 31.94,
+      estado: 'disponible',
+      frente: 'Esquinero, sobre la Carrera 53 y la Calle 14',
+      frenteCorto: 'Esquinero',
+    },
+    { numero: '6', area: 15.98, estado: 'disponible', ...CARRERA },
+    { numero: '7', area: 15.98, estado: 'disponible', ...CARRERA },
+    { numero: '2', area: 33.06, estado: 'disponible', ...CALLE },
+    { numero: '3', area: 33.0592, estado: 'disponible', ...CALLE },
+    { numero: '4', area: 33.0079, estado: 'disponible', ...CALLE },
+    { numero: '5', area: 33.0099, estado: 'disponible', ...CALLE },
+  ],
+  mezzanine: [
+    { numero: '1', area: 65.29, estado: 'disponible' },
+    { numero: '6', area: 32.98, estado: 'disponible' },
+    { numero: '7', area: 32.98, estado: 'disponible' },
+    { numero: '2', area: 43.17, estado: 'disponible' },
+    { numero: '3', area: 43.2909, estado: 'disponible' },
+    { numero: '4', area: 43.2912, estado: 'disponible' },
+    { numero: '5', area: 43.4771, estado: 'disponible' },
+  ],
+};
+
+/* Las anclas del plano, con las áreas de los planos. El gimnasio no tiene
+   área en estos dos niveles: en el primer piso y en el mezzanine sólo está
+   su acceso («Punto fijo gym»). */
+export const anclasKaranis = {
+  dollarcity: { nombre: 'Dollarcity', areaPiso: 588.4263, areaMezzanine: 241.22 },
+  d1: { nombre: 'D1', areaPiso: 397.0043 },
+  gimnasio: { nombre: 'Fitness24Seven' },
+};
+
 /* «Por qué Karanis»: los tres pilares. El ícono es el archivo de
    public/img/iconos/ (los dos últimos llevan el mismo en Figma). */
 export const pilares = [

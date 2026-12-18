@@ -13,7 +13,7 @@
    608 × 1080), los dos en WebM. Mientras carga, si la persona pidió menos
    movimiento en su sistema o si el navegador no lee WebM (iPhone/iPad con
    iOS anterior a 17.4), se ve el primer cuadro del que toque
-   (`-poster.jpg`). Los archivos llevan `-v2` (la versión corregida de
+   (`-poster.jpg`). Los archivos llevan `-v3` (la última versión de
    edición): con otro nombre, nadie se queda con el anterior en la caché. Va en un <picture> debajo del video y no en `poster`,
    que no deja elegir imagen por tamaño de pantalla: el video no pinta nada
    hasta tener su primer cuadro, que es el mismo de la foto. Cómo
@@ -30,14 +30,14 @@ import { FORMA_HERO, FORMA_HERO_MOVIL } from '../lib/forma-hero';
     <div class="hero__fondo" aria-hidden="true">
       <picture>
         <source
-          srcset="/img/hero/Elexa_Hero_Mobile-v2-poster.jpg"
+          srcset="/img/hero/Elexa_Hero_Mobile-v3-poster.jpg"
           media="(max-width: 767px)"
           width="608"
           height="1080"
         />
         <img
           class="hero__poster"
-          src="/img/hero/Elexa_Hero_Desktop-v2-poster.jpg"
+          src="/img/hero/Elexa_Hero_Desktop-v3-poster.jpg"
           alt=""
           width="1920"
           height="1080"
@@ -45,8 +45,8 @@ import { FORMA_HERO, FORMA_HERO_MOVIL } from '../lib/forma-hero';
         />
       </picture>
       <video class="hero__video" muted loop playsinline preload="none" width="1920" height="1080">
-        <source src="/img/hero/Elexa_Hero_Mobile-v2.webm" type="video/webm" media="(max-width: 767px)" />
-        <source src="/img/hero/Elexa_Hero_Desktop-v2.webm" type="video/webm" />
+        <source src="/img/hero/Elexa_Hero_Mobile-v3.webm" type="video/webm" media="(max-width: 767px)" />
+        <source src="/img/hero/Elexa_Hero_Desktop-v3.webm" type="video/webm" />
       </video>
     </div>
 

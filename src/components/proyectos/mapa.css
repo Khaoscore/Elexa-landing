@@ -224,7 +224,7 @@
   white-space: nowrap;
 }
 
-/* «Quiero invertir aquí» (sólo en los proyectos abiertos): abajo al centro
+/* «Quiero ser socio» (sólo en los proyectos abiertos): abajo al centro
    de la foto, en el morado de los botones o en el color de su marca. */
 /* `max-content`: anclado al 50 %, se encogía a la mitad de la foto y la
    flecha quedaba en 0. */
@@ -542,7 +542,14 @@
   filter: drop-shadow(0 4px 8px rgba(29, 11, 48, 0.3));
 }
 
+/* El nombre lleva un borde blanco de 2 alrededor de cada letra, para que se
+   lea encima de las calles, los ríos y los nombres del mapa. Es un anillo
+   de sombras (ocho direcciones y una suave que redondea las esquinas) y no
+   -webkit-text-stroke: el trazo va centrado en el borde de la letra y, en
+   los navegadores que no le aplican paint-order al texto, se come la mitad
+   hacia adentro. */
 .pin__etiqueta {
+  --halo: #fff;
   position: absolute;
   top: 126px;
   left: 50%;
@@ -552,7 +559,16 @@
   font-weight: 700;
   font-size: 16px;
   line-height: 22px;
-  text-shadow: 0 0 12px rgba(0, 0, 0, 0.25);
+  text-shadow:
+    2px 0 0 var(--halo),
+    -2px 0 0 var(--halo),
+    0 2px 0 var(--halo),
+    0 -2px 0 var(--halo),
+    1.4px 1.4px 0 var(--halo),
+    -1.4px 1.4px 0 var(--halo),
+    1.4px -1.4px 0 var(--halo),
+    -1.4px -1.4px 0 var(--halo),
+    0 0 4px var(--halo);
   white-space: nowrap;
 }
 

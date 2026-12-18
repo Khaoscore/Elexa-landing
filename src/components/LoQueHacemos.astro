@@ -1,45 +1,77 @@
 ---
 /* «Lo que hacemos» — «Frame 120» (583:2081): fila centrada con 111 entre las
    dos piezas.
-   · A la izquierda, el símbolo de Elexa en brand/300 al 10 % («simbolo»,
-     583:2072, 666.5 × 733.9) y encima, centrado, el texto («Frame 15»,
-     15:627, 488 de ancho): título y dos párrafos.
+   · A la izquierda, el texto («Frame 15», 15:627, 488 de ancho, 24 entre
+     bloques): título, el párrafo con sus negritas, «Si te vuelves socio,
+     tendrás:» (Header 4) y los cuatro beneficios («Frame», 580:1929, 20
+     entre uno y otro). Cada beneficio lleva su ícono blanco de 40 en un
+     círculo brand/300 de 66 y, a 24, el título en Header 4 y el texto en Body
+     regular, separados por 8.
    · A la derecha, el Short de Elexa donde el diseño pone el damero
      («Rectangle 13», 40:820, 427 × 734, radio 24). Es vertical (9:16): se
      queda con el alto del diseño y cede el ancho (413) para que no queden
      franjas negras a los costados.
 
-   El símbolo y el texto van en la misma celda de una rejilla, así el bloque
-   mide lo que el más alto de los dos y el texto queda en el centro del
-   símbolo, como en Figma, a cualquier ancho.
+   El diseño corregido ya no lleva el símbolo de Elexa detrás del texto
+   (antes «simbolo», 583:2072).
 
    El frame móvil sigue con la versión anterior (foto de Luis Felipe y
-   párrafo del fundador): debajo de 1240 se apila el texto (con el símbolo
-   detrás, a su ancho) y el video debajo, que en el teléfono ocupa todo el
-   ancho, como el que antes iba en las preguntas frecuentes. */
+   párrafo del fundador): debajo de 1240 se apila el texto y el video debajo,
+   que en el teléfono ocupa todo el ancho. En el teléfono los círculos de los
+   íconos bajan a 48 para que el texto de al lado no quede en una columna
+   angosta. */
 import VideoElexa from './VideoElexa.astro';
+
+const beneficios = [
+  {
+    icono: '/img/iconos/show-chart.svg',
+    titulo: 'Mayor rentabilidad potencial',
+    texto: 'Inviertes en inmuebles comerciales, que tienden a rentar más que la vivienda.',
+  },
+  {
+    icono: '/img/iconos/view-quilt.svg',
+    titulo: 'Más diversificación',
+    texto: 'No concentras todo tu capital en un solo inmueble.',
+  },
+  {
+    icono: '/img/iconos/attach-money.svg',
+    titulo: 'Un ticket más asequible',
+    texto: 'Entras con entre 100 y 200 millones, no con el valor completo del inmueble.',
+  },
+  {
+    icono: '/img/iconos/sentiment-very-satisfied.svg',
+    titulo: 'Cero dolores de cabeza',
+    texto: 'Nosotros nos encargamos de la administración, tú no tienes que hacerlo directamente.',
+  },
+];
 ---
 
 <section class="nosotros contenedor" id="nosotros" aria-labelledby="nosotros-titulo">
-  <div class="nosotros__bloque">
-    <img class="nosotros__simbolo" src="/img/nosotros/simbolo-hacemos.svg" alt="" width="666.466" height="733.903" />
+  <div class="nosotros__texto">
+    <h2 class="display t-h1" id="nosotros-titulo">Lo que <span class="acento">hacemos</span></h2>
+    <p class="nosotros__cuerpo">
+      En Elexa estructuramos y desarrollamos <strong>proyectos inmobiliarios comerciales</strong> (locales, bodegas
+      y oficinas) y los compramos entre varios socios. Creemos que la finca raíz es el mejor camino hacia la libertad
+      financiera. <strong>Es un activo estable, genera flujo mes a mes y ese flujo crece con la inflación.</strong>
+    </p>
 
-    <div class="nosotros__texto">
-      <h2 class="display t-h1" id="nosotros-titulo">Lo que <span class="acento">hacemos</span></h2>
-      <div class="nosotros__cuerpo">
-        <p>
-          Desarrollamos y estructuramos inversiones inmobiliarias colectivas que ayudan a nuestros socios a <strong
-            >proteger, crecer y hacer rentar su patrimonio.</strong
-          >
-        </p>
-        <p>
-          Quien quiere invertir en bienes raíces casi siempre termina comprando un apartamento. Elexa estructura
-          proyectos colectivos para que, con ese mismo capital, <strong
-            >sus socios accedan a locales, oficinas, bodegas y rentas cortas.</strong
-          >
-        </p>
-      </div>
-    </div>
+    <p class="nosotros__socio display t-h4">Si te vuelves socio, <span class="acento">tendrás:</span></p>
+
+    <ul class="beneficios" role="list">
+      {
+        beneficios.map((beneficio) => (
+          <li class="beneficio">
+            <span class="beneficio__icono" aria-hidden="true">
+              <img src={beneficio.icono} alt="" width="40" height="40" />
+            </span>
+            <div class="beneficio__texto">
+              <h3 class="display t-h4">{beneficio.titulo}</h3>
+              <p>{beneficio.texto}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 
   <div class="nosotros__video">
@@ -52,32 +84,11 @@ import VideoElexa from './VideoElexa.astro';
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 31px;
+    gap: var(--space-2xl);
     margin-top: 31px;
   }
 
-  .nosotros__bloque {
-    display: grid;
-    place-items: center;
-    width: 100%;
-  }
-
-  .nosotros__simbolo,
   .nosotros__texto {
-    grid-area: 1 / 1;
-  }
-
-  /* Debajo de 1240, al ancho del texto (488 como mucho): a su medida de
-     escritorio dejaría 240 vacíos arriba y abajo del texto. */
-  .nosotros__simbolo {
-    width: min(100%, 488px);
-    height: auto;
-    opacity: 0.1;
-    pointer-events: none;
-  }
-
-  .nosotros__texto {
-    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-lg);
@@ -85,18 +96,52 @@ import VideoElexa from './VideoElexa.astro';
     max-width: 488px;
   }
 
-  h2 {
+  h2,
+  .nosotros__socio,
+  .beneficio h3 {
     color: var(--brand-500);
   }
 
-  /* Los dos párrafos van separados por un renglón vacío (dos saltos en
-     Figma): 22 en escritorio. En el teléfono, el cuerpo en 16/20. */
-  .nosotros__cuerpo {
-    display: flex;
-    flex-direction: column;
-    gap: 26px;
+  /* Body regular: 16/20 en el teléfono, 16/22 desde 768. */
+  .nosotros__cuerpo,
+  .beneficio p {
     color: var(--ink-300);
     line-height: 20px;
+  }
+
+  .beneficios {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .beneficio {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-md);
+  }
+
+  .beneficio__icono {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-full);
+    background: var(--brand-300);
+  }
+
+  .beneficio__icono img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .beneficio__texto {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--space-xs);
+    min-width: 0;
   }
 
   .nosotros__video {
@@ -113,9 +158,23 @@ import VideoElexa from './VideoElexa.astro';
       margin-top: 64px;
     }
 
-    .nosotros__cuerpo {
-      gap: 22px;
+    .nosotros__cuerpo,
+    .beneficio p {
       line-height: 22px;
+    }
+
+    .beneficio {
+      gap: var(--space-lg);
+    }
+
+    .beneficio__icono {
+      width: 66px;
+      height: 66px;
+    }
+
+    .beneficio__icono img {
+      width: 40px;
+      height: 40px;
     }
 
     .nosotros__video {
@@ -123,21 +182,18 @@ import VideoElexa from './VideoElexa.astro';
     }
   }
 
-  /* El hero termina en y = 1019.5 y el símbolo y el video arrancan en 1214. */
+  /* En el frame, el hero termina en y = 928 y la sección («Frame 121»)
+     arranca en 932 con 96 de relleno: 100 hasta el video. */
   @media (min-width: 1240px) {
     .nosotros {
       flex-direction: row;
       justify-content: center;
       gap: 111px;
-      margin-top: 194.5px;
+      margin-top: 100px;
     }
 
-    .nosotros__bloque {
-      flex: 0 0 666.466px;
-    }
-
-    .nosotros__simbolo {
-      width: 666.466px;
+    .nosotros__texto {
+      flex: 0 0 488px;
     }
 
     .nosotros__video {

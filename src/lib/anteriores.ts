@@ -22,8 +22,8 @@
    de los proyectos abiertos (tabla `proyectos`), sin contar mayúsculas ni
    tildes, solo o con algo más después: «Karanis I» en la hoja es Karanis.
    Así, al despublicar el proyecto abierto la etiqueta se va sola. De ese
-   proyecto abierto toma también su enlace, el del botón «Quiero invertir
-   aquí» de la ficha del mapa.
+   proyecto abierto toma también su enlace, el del botón «Quiero ser
+   socio» de la ficha del mapa.
 
    Los que tienen marca propia (src/data/marcas.ts, con la misma regla de
    nombres) llevan su pin, su sello y sus colores en el mapa.

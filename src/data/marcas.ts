@@ -47,7 +47,8 @@ export const marcas: { nombre: string; marca: Marca }[] = [
   /* Florentino (repo Floren-main): su landing no tiene pin; éste repite la
      forma del de Proyecto e con «Identidad hecha un día a la vez/3»
      (#330400) en el anillo, «Atardecer envolvente/3» (#f70065) en el
-     círculo y el isotipo (Capa_1.svg) en «Brisa que acaricia/1». */
+     círculo y encima, en «Brisa que acaricia/1» (#fffaf9), sólo la «o» de
+     su logo (el ojo de Floren.png, trazado a vector, sin la píldora). */
   {
     nombre: 'Florentino',
     marca: {

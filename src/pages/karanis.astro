@@ -6,6 +6,8 @@
    · «Una ubicación que el mercado ya eligió», con el mapa (Ubicacion);
    · la banda de cifras (CifrasKaranis);
    · «Sobre Karanis» y las marcas que firmaron (SobreKaranis);
+   · «Locales disponibles», el plano de los locales con su ficha
+     (LocalesKaranis; no está en el frame);
    · «Por qué Karanis» (PorQueKaranis);
    · la fachada con «Quiero participar» (Fachada);
    · «¿Cómo participar?» y «10 minutos con Luis», los mismos de
@@ -26,6 +28,7 @@ import HeroKaranis from '../components/karanis/HeroKaranis.astro';
 import Ubicacion from '../components/karanis/Ubicacion.astro';
 import CifrasKaranis from '../components/karanis/CifrasKaranis.astro';
 import SobreKaranis from '../components/karanis/SobreKaranis.astro';
+import LocalesKaranis from '../components/karanis/LocalesKaranis.astro';
 import PorQueKaranis from '../components/karanis/PorQueKaranis.astro';
 import Fachada from '../components/karanis/Fachada.astro';
 import Pasos from '../components/participar/Pasos.astro';
@@ -47,6 +50,7 @@ import { preguntasKaranis } from '../lib/faq';
   <Ubicacion />
   <CifrasKaranis />
   <SobreKaranis />
+  <LocalesKaranis />
   <PorQueKaranis />
   <Fachada />
   <Pasos separacion={192} separacionMovil={64} categoria="karanis" />
