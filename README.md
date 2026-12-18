@@ -266,6 +266,12 @@ reproduce tal cual:
 - **Textos de «Cómo nos diferenciamos» y de las cifras**: el archivo sigue
   con los anteriores («10 + arrendatarios», «+30», «+7»…); el sitio deja los
   que se actualizaron después.
+- **Tono de los textos**: el sitio le habla al visitante de tú y le dice
+  «socio» (el botón del mapa es «Quiero ser socio»). Donde el archivo
+  todavía trae «usted» (/nosotros, «lo mismo que le ofrecemos a usted», y los
+  frames del teléfono), el sitio ya va de tú. En «El modelo» y «Lo que
+  hacemos» se corrigieron dos tildes del diseño: «Tu inversión es pasiva» y
+  «tú no tienes que hacerlo». Los documentos legales siguen de usted.
 - **Cifras en móvil**: los frames del teléfono dicen «+8» años (y en la
   portada ponen esa cifra primero); los de escritorio siguen con «+7» al
   final, y el sitio sigue al escritorio hasta que se unifiquen.
@@ -288,22 +294,23 @@ velo oscuro encima para que el texto blanco se lea en los momentos claros.
 Edición entrega dos montajes (H.264, 29,2 s), que quedan como originales en
 `public/img/hero/`:
 
-- `Elexa_Hero_Desktop.mp4` (1920 × 1080, con sonido) →
-  `Elexa_Hero_Desktop-v2.webm`, sin sonido, para pantallas de 768 en adelante
+- `Elexa_Hero_Desktop-v3.mp4` (1920 × 1080) →
+  `Elexa_Hero_Desktop-v3.webm`, sin sonido, para pantallas de 768 en adelante
   (4 MB, contra 12,7 del original).
-- `Elexa_Hero_Mobile.mp4` (1080 × 1920) → `Elexa_Hero_Mobile-v2.webm`, bajado
-  a 608 × 1080, para teléfonos (1,8 MB, contra 11,4 del original). Es un
-  montaje vertical propio, no un recorte del horizontal: los rótulos
+- `Elexa_Hero_Mobile-v3.mp4` (1080 × 1920) → `Elexa_Hero_Mobile-v3.webm`,
+  bajado a 608 × 1080, para teléfonos (1,8 MB, contra 11,4 del original). Es
+  un montaje vertical propio, no un recorte del horizontal: los rótulos
   («01 proyectos inmobiliarios»…) ya vienen ubicados para el formato.
-- `Elexa_Hero_Desktop-v2-poster.jpg` y `Elexa_Hero_Mobile-v2-poster.jpg`: el
+- `Elexa_Hero_Desktop-v3-poster.jpg` y `Elexa_Hero_Mobile-v3-poster.jpg`: el
   primer cuadro de cada uno como imagen fija. Es lo que se ve mientras carga
   y lo único que ven quienes tienen activado «reducir movimiento» en su
   sistema o un iPhone/iPad con iOS anterior a 17.4 (no leen WebM; no hay
   versión MP4 a propósito). Va en un `<picture>` debajo del video, porque el
   atributo `poster` no deja elegir imagen por tamaño de pantalla.
 
-`-v2` es la versión corregida que entregó edición el 4 dic 2026. Arranca en
-el fondo oscuro donde aparece «01 proyectos inmobiliarios», sin fundido, y
+`-v3` es la versión que entregó edición el 17 dic 2026 y reemplaza a la `-v2`
+(4 dic), cuyos archivos y originales se borraron. Como aquella, arranca en el
+fondo oscuro donde aparece «01 proyectos inmobiliarios», sin fundido, y
 cierra con un fundido a negro de unos 13 cuadros, así que se generó con
 `N=0`: el video arranca en su cuadro 0, que es el del póster. La primera
 versión abría con 15 cuadros de fundido desde negro, que se pasaban al final
@@ -313,7 +320,7 @@ y el paso del póster al video no se notara.
 Para cambiar el video, generar los cuatro archivos con
 [ffmpeg](https://ffmpeg.org) desde los originales y ajustar `N` a los
 cuadros de fundido desde negro con que abran (si no abren con fundido,
-`N=0`: no se rota nada). Conviene usar nombres nuevos (`-v3`…) y cambiar las
+`N=0`: no se rota nada). Conviene usar nombres nuevos (`-v4`…) y cambiar las
 rutas en `src/components/Hero.astro`:
 `/img/*` se guarda un día en el navegador (ver `astro.config.mjs`), así que
 con el mismo nombre algunos seguirían viendo el anterior. VBR de dos pasadas
@@ -321,7 +328,7 @@ con un promedio fijo y no CRF: las tomas aéreas tienen mucho detalle y a
 CRF 40 el de escritorio pesaba 9 MB.
 
 ```bash
-VD=Elexa_Hero_Desktop.mp4; VM=Elexa_Hero_Mobile.mp4; N=0; V=v2
+VD=Elexa_Hero_Desktop-v3.mp4; VM=Elexa_Hero_Mobile-v3.mp4; N=0; V=v3
 # Con N=0 el filtro pasa el video tal cual (trim=end_frame=0 daría un tramo vacío).
 ROT="[0:v]null"
 [ $N -gt 0 ] && ROT="[0:v]split[a][b];[a]trim=start_frame=$N,setpts=PTS-STARTPTS[x];[b]trim=end_frame=$N,setpts=PTS-STARTPTS[y];[x][y]concat=n=2:v=1:a=0"
@@ -330,7 +337,7 @@ D="$VP9 -b:v 1100k -maxrate 2200k -bufsize 4400k -tile-columns 2 -passlogfile d"
 M="$VP9 -b:v 500k -maxrate 1000k -bufsize 2000k -tile-columns 0 -passlogfile m"    # teléfonos
 ESCALA="scale=608:1080:flags=lanczos"
 
-# -an (en $VP9) y -map "[v]" dejan afuera el sonido del original.
+# -an (en $VP9) y -map "[v]" dejan afuera el sonido, si el original lo trae.
 ffmpeg -y -i $VD -filter_complex "$ROT[v]" -map "[v]" $D -pass 1 -f null -
 ffmpeg -y -i $VD -filter_complex "$ROT[v]" -map "[v]" $D -pass 2 Elexa_Hero_Desktop-$V.webm
 ffmpeg -y -i $VM -filter_complex "$ROT,$ESCALA[v]" -map "[v]" $M -pass 1 -f null -

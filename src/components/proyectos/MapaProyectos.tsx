@@ -246,7 +246,7 @@ function Portada({
           data-pixel-nombre={nombreParaPixel(proyecto.nombre)}
           data-pixel-categoria="proyectos"
         >
-          Quiero invertir aquí
+          Quiero ser socio
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
